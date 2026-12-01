@@ -41,20 +41,20 @@ const series = years.map(y => {
 });
 const [lo, hi] = d3.extent(series);
 const stripes = document.querySelector("#stripes");
-series.forEach((v, i) => {
+if (stripes) series.forEach((v, i) => {
   const s = document.createElement("i");
   s.style.cssText = `--i:${i};background:${rgb(sample(STRIPE_RAMP, (v - lo) / (hi - lo), "c"))}`;
   stripes.appendChild(s);
 });
 
-// Thermometer rail ticks, one per section, intro at the bottom.
+// Thermometer rail ticks, one per section, intro at the top.
 const sections = [...document.querySelectorAll("section[data-nav]")];
 const rail = document.querySelector(".rail");
 const ticks = sections.map((sec, i) => {
   const a = document.createElement("a");
   a.className = "tick";
   a.href = `#${sec.id}`;
-  a.style.bottom = `${(i / (sections.length - 1)) * 100}%`;
+  a.style.top = `${(i / (sections.length - 1)) * 100}%`;
   a.setAttribute("aria-label", `Jump to ${sec.dataset.nav}`);
   a.innerHTML = `<span>${sec.dataset.nav}</span>`;
   rail.appendChild(a);
