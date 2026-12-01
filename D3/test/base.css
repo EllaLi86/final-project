@@ -13,12 +13,16 @@ html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--ink);font:1.2rem/1.65 var(--font-body)}
 section{padding:7rem 1.25rem}
 h1,h2{font-family:var(--font-display);line-height:1.05;letter-spacing:-.02em;margin:0 0 1rem}
-h1{font-size:clamp(2.6rem,7vw,5.6rem);font-weight:700;max-width:14ch}
+h1{font-size:clamp(2.4rem,6vw,4.8rem);font-weight:700;max-width:20ch}
 h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:700}
 p{margin:0 0 1.1rem}
 .beat{max-width:var(--col);margin:0 auto 3rem}
 .note,.byline{font-family:var(--font-display);font-size:.9rem;color:var(--muted)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Big-number callout */
+.bignum{font:700 clamp(5rem,16vw,11rem)/.9 var(--font-display);letter-spacing:-.04em;margin:1.5rem 0 .5rem}
+.bignum-cap{font-size:1.5rem;line-height:1.35}
 
 /* Hero */
 .hero{min-height:100svh;padding:0;display:flex;flex-direction:column;justify-content:center}
