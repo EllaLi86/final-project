@@ -5,9 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sea-Surface Warming Trend</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="land.css">
 </head>
 <body>
   <main class="viz-root">
+    <!-- ============ Land temperature (Plot 3): driven by land.js ============ -->
+    <section id="land-section">
+      <h1>How has climate change affected land temperature?</h1>
+      <h2 class="subtitle" id="land-subtitle">A per-cell linear trend of annual-mean land air temperature, fitted over 1850–2014</h2>
+      <div class="controls">
+        <button id="land-play" type="button" aria-label="Play">▶</button>
+        <label class="slider">
+          <span>End year <strong id="land-year-label">2014</strong></span>
+          <input id="land-year" type="range" min="1859" max="2014" step="1" value="2014">
+        </label>
+        <div class="toggle" role="radiogroup" aria-label="Land units">
+          <label><input type="radio" name="land-mode" value="rate" checked> °C / decade</label>
+          <label><input type="radio" name="land-mode" value="total"> Total change (°C)</label>
+        </div>
+        <label class="land-find">Find a city
+          <input id="land-city" list="land-cities" placeholder="Any city, e.g. Tokyo" autocomplete="off">
+          <datalist id="land-cities"></datalist>
+        </label>
+        <button id="land-find-btn" type="button">Search</button>
+        <span id="land-find-status" class="muted" role="status"></span>
+      </div>
+      <p class="hint">Scroll or pinch to zoom · drag to pan · double-click or use the ⟲ button to reset · hover a cell for its country and nearest city · click a city dot, a cell, or search any city to chart its yearly temperature.</p>
+      <div class="land-wrap">
+        <canvas id="land-map"></canvas>
+        <svg id="land-axes"></svg>
+        <div class="zoom-controls">
+          <button type="button" id="land-zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="land-zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="land-zoom-reset" aria-label="Reset zoom">⟲</button>
+        </div>
+        <div id="land-tooltip" class="tooltip" hidden></div>
+      </div>
+
+      <div class="legend">
+        <svg id="land-legend"></svg>
+      </div>
+
+      <p class="note" id="land-note"></p>
+
+      <section class="series">
+        <div class="series-head">
+          <h2 id="land-series-title">Global land-mean temperature</h2>
+          <button id="land-clear" type="button" hidden>Back to global mean</button>
+        </div>
+        <p class="series-sub" id="land-series-sub"></p>
+        <svg id="land-series" role="img" aria-label="Annual land temperature with the fitted trend line from 1850 to the selected end year"></svg>
+        <p class="hint">Click or drag along the chart to move the map to that year · the grey line is the global land mean for comparison.</p>
+      </section>
+
+      <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), near-surface air temperature (<code>tas</code>), interpolated to a 1°×1° grid and masked to cells with more than 5% land and clipped to the coastline. The first trend shown is 1850–1859 (a fit needs enough years to be meaningful).</p>
+    </section>
+
     <h1>How has climate change affected sea surface temperature?</h1>
     <h2 class="subtitle" id="subtitle">A per-cell linear trend of annual-mean SST, fitted over 1850–2014</h2>
     <div class="controls">
@@ -54,8 +107,6 @@
       <p class="hint">Click or drag along the chart to move the map to that year · click any ocean cell on the map to see its yearly SST.</p>
     </section>
 
-
-
     <p class="source" style="margin-top: 64px;"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), sea-surface temperature (<code>tos</code>), on the model's native grid of about 1°×1° cells.</p>
 
   <h2>Write-Up</h2>
@@ -68,9 +119,9 @@
   <p class="source">#2: We anticipate the most difficult part of our final project to be incorporating a new location that allows for the user to input a given location name (likely cities) and return localized
      warming data for that specific place. This will be challenging for a few reasons; first, we need to link our current interactive map to a map that can compare latitude and longitude but also relate latitude-longitude 
      coordinates to city names/limits. We are planning to look into the Map Box database again and try to overlay one of those maps with our warming data, but have not yet completed figuring that out. Second, when the user
-      either inputs a city/location name or hovers over a certain region using a tooltip, we want to create a line graph of that specific location's warming trend, but incorporate Scrolly to make it interactive. The idea is
-       that once the user selects the location and then scrolls down, with each continuous scroll, the line graph draws the trend. We are not sure how to do this yet since we haven't attempted anything of the sort in the 
-       class yet (with the exception of Lab 8), so we anticipate some difficulties with that but we are excited to try it. 
+      either inputs a city/location name or hovers over a certain region using a tooltip, we want to create a line graph of that specific location's warming trend, but incorporate Scrolly to make it interactive. The idea is
+       that once the user selects the location and then scrolls down, with each continuous scroll, the line graph draws the trend. We are not sure how to do this yet since we haven't attempted anything of the sort in the 
+       class yet (with the exception of Lab 8), so we anticipate some difficulties with that but we are excited to try it. 
   </p>
 
   
@@ -80,6 +131,9 @@
 
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <script src="main.js"></script>
+  <script src="sea_mask.js"></script>
+  <script src="land.js"></script>
 </body>
 </html>
