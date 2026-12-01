@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Land and Sea: A Warming Planet</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/base.css">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
+<body>
+  <div class="topbar" aria-hidden="true"><i id="topbar-fill"></i></div>
+  <nav class="rail" aria-label="Sections"><div class="rail-track"><i class="rail-cover" id="rail-cover"></i></div></nav>
+
+  <!-- INTRO: title is a placeholder, change freely -->
+  <section id="intro" data-nav="Intro" class="hero">
+    <div class="hero-text">
+      <h1>A warmer planet, measured on land and at sea</h1>
+      <p class="dek">Climate model output from 1850 to 2014, and what it says about where the heat has gone.</p>
+      <p class="byline">By [team names]</p>
+    </div>
+    <div class="stripes" id="stripes" role="img" aria-label="Warming stripes: one bar per year, colored from cool blue to hot red"></div>
+  </section>
+
+  <!-- LAND (Bianca): drop the graph into #land-viz -->
+  <section id="land" data-nav="Land">
+    <div class="beat"><h2>Start on land</h2>
+      <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Look up a city, state, or country to see its trend.</p></div>
+    <div class="viz-slot" id="land-viz"><span>Land temperature map + location lookup goes here (#land-viz)</span></div>
+    <div class="beat"><p>Short note that connects the land graph to the sea graph.</p></div>
+  </section>
+
+  <!-- SEA: example of a sticky graph with scrolling text steps -->
+  <section id="sea" data-nav="Sea">
+    <div class="beat"><h2>Then the ocean</h2>
+      <p>The ocean warms more slowly, but it absorbs most of the extra heat trapped by greenhouse gases. Small changes in sea surface temperature add up.</p></div>
+    <div class="scrolly" id="sea-scrolly">
+      <div class="scrolly-viz"><div class="viz-slot" id="sea-viz"><span>Sea surface temperature map goes here (#sea-viz)</span></div></div>
+      <div class="scrolly-steps">
+        <div class="step" data-step="1"><p>1850 to 1900: placeholder text for the first step.</p></div>
+        <div class="step" data-step="2"><p>Mid-century: placeholder text for the second step.</p></div>
+        <div class="step" data-step="3"><p>After 1980: placeholder text for the third step.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare" data-nav="Compare">
+    <div class="beat"><h2>Not every place warms equally</h2>
+      <p>Pick two regions and compare how their paths split.</p></div>
+    <div class="viz-slot" id="compare-viz"><span>Two-region comparison goes here (#compare-viz)</span></div>
+  </section>
+
+  <section id="san-diego" data-nav="San Diego">
+    <div class="beat"><h2>Zoom in on San Diego</h2>
+      <p>One coastline where land and ocean meet.</p></div>
+    <div class="viz-slot" id="sandiego-viz"><span>San Diego focus goes here (#sandiego-viz)</span></div>
+  </section>
+
+  <!-- PRECIPITATION: optional, delete this section if it is cut -->
+  <section id="precip" data-nav="Rain">
+    <div class="beat"><h2>Temperature is only half the picture</h2>
+      <p>Rainfall shifts too, and El Niño years can swing San Diego's winters.</p></div>
+    <div class="viz-slot" id="precip-viz"><span>Precipitation graph goes here (#precip-viz)</span></div>
+  </section>
+
+  <section id="conclusion" data-nav="Takeaway">
+    <div class="beat"><h2>What the two thermometers agree on</h2>
+      <p>Write the closing takeaway here once the graphs are in.</p>
+      <p class="note">Data: MIROC6 historical run (r5i1p1f1), 1850&ndash;2014. Update with the final sources for land temperature and precipitation.</p></div>
+  </section>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
