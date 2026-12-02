@@ -1,505 +1,209 @@
-
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
   <title>Land and Sea: A Warming Planet</title>
-
-  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap"
-    rel="stylesheet"
-  >
-
-  <!-- Stylesheets -->
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/land.css">
   <link rel="stylesheet" href="css/sea.css">
   <link rel="stylesheet" href="css/climate-panels.css">
-
-  <!-- D3 -->
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
-
 <body>
-
-  <!-- Progress bar and navigation -->
-  <div class="topbar" aria-hidden="true">
-    <i id="topbar-fill"></i>
-  </div>
-
-  <nav class="rail" aria-label="Sections">
-    <div class="rail-track">
-      <i class="rail-cover" id="rail-cover"></i>
-    </div>
-  </nav>
-
+  <div class="topbar" aria-hidden="true"><i id="topbar-fill"></i></div>
+  <nav class="rail" aria-label="Sections"><div class="rail-track"><i class="rail-cover" id="rail-cover"></i></div></nav>
 
   <!-- INTRO -->
   <section id="intro" data-nav="Intro" class="hero">
-
     <div class="hero-text">
       <h1>How has warming temperatures affected both land and sea?</h1>
-
-      <p class="dek">
-        Land and ocean temperatures, El Niño, and precipitation in a climate model, 1850–2014.
-      </p>
-
-      <p class="byline">
-        By Amelia Oo, Bianca Grunbaum, Ella Li, Lydia Chin
-      </p>
+      <p class="dek">Land and ocean temperatures, El Niño, and precipitation in a climate model, 1850–2014.</p>
+      <p class="byline">By Amelia Oo, Bianca Grunbaum, Ella Li, Lydia Chin</p>
     </div>
-
-    <div
-      class="stripes"
-      id="stripes"
-      role="img"
-      aria-label="Warming stripes: one bar per year, colored from cool blue to hot red"
-    ></div>
-
+    <div class="stripes" id="stripes" role="img" aria-label="Warming stripes: one bar per year, colored from cool blue to hot red"></div>
   </section>
-
 
   <!-- LAND -->
   <section id="land" data-nav="Land">
-
     <div class="beat">
       <h2>Start on land</h2>
-
-      <p>
-        Land heats up faster than the ocean, so it is where many of us notice
-        warming first. Look up a city, state, or country to see its trend.
-      </p>
+      <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Look up a city, state, or country to see its trend.</p>
     </div>
-
-    <!-- Land visualization -->
     <div id="land-viz">
-
       <p class="land-sub" id="land-subtitle"></p>
-
       <div class="controls">
-
-        <button
-          id="land-play"
-          type="button"
-          aria-label="Play"
-        >▶</button>
-
+        <button id="land-play" type="button" aria-label="Play">▶</button>
         <label class="slider">
-          <span>
-            End year
-            <strong id="land-year-label">2014</strong>
-          </span>
-
-          <input
-            id="land-year"
-            type="range"
-            min="1859"
-            max="2014"
-            step="1"
-            value="2014"
-          >
+          <span>End year <strong id="land-year-label">2014</strong></span>
+          <input id="land-year" type="range" min="1859" max="2014" step="1" value="2014">
         </label>
-
-        <div
-          class="toggle"
-          role="radiogroup"
-          aria-label="Land units"
-        >
-          <label>
-            <input
-              type="radio"
-              name="land-mode"
-              value="rate"
-              checked
-            >
-            °C / decade
-          </label>
-
-          <label>
-            <input
-              type="radio"
-              name="land-mode"
-              value="total"
-            >
-            Total change (°C)
-          </label>
+        <div class="toggle" role="radiogroup" aria-label="Land units">
+          <label><input type="radio" name="land-mode" value="rate" checked> °C / decade</label>
+          <label><input type="radio" name="land-mode" value="total"> Total change (°C)</label>
         </div>
-
-        <label class="land-find">
-          Find a city
-
-          <input
-            id="land-city"
-            list="land-cities"
-            placeholder="Any city, e.g. Tokyo"
-            autocomplete="off"
-          >
-
+        <label class="land-find">Find a city
+          <input id="land-city" list="land-cities" placeholder="Any city, e.g. Tokyo" autocomplete="off">
           <datalist id="land-cities"></datalist>
         </label>
-
-        <button id="land-find-btn" type="button">
-          Search
-        </button>
-
-        <span
-          id="land-find-status"
-          class="muted"
-          role="status"
-        ></span>
-
+        <button id="land-find-btn" type="button">Search</button>
+        <span id="land-find-status" class="muted" role="status"></span>
       </div>
-
-      <p class="hint">
-        Scroll or pinch to zoom · drag to pan · double-click or use the
-        ⟲ button to reset · hover a cell for its country and nearest city ·
-        click a city dot, a cell, or search any city to chart its yearly temperature.
-      </p>
-
+      <p class="hint">Scroll or pinch to zoom · drag to pan · double-click or use the ⟲ button to reset · hover a cell for its country and nearest city · click a city dot, a cell, or search any city to chart its yearly temperature.</p>
       <div class="land-wrap">
-
         <canvas id="land-map"></canvas>
-
         <svg id="land-axes"></svg>
-
         <div class="zoom-controls">
-
-          <button
-            type="button"
-            id="land-zoom-in"
-            aria-label="Zoom in"
-          >+</button>
-
-          <button
-            type="button"
-            id="land-zoom-out"
-            aria-label="Zoom out"
-          >−</button>
-
-          <button
-            type="button"
-            id="land-zoom-reset"
-            aria-label="Reset zoom"
-          >⟲</button>
-
+          <button type="button" id="land-zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="land-zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="land-zoom-reset" aria-label="Reset zoom">⟲</button>
         </div>
-
-        <div
-          id="land-tooltip"
-          class="tooltip"
-          hidden
-        ></div>
-
+        <div id="land-tooltip" class="tooltip" hidden></div>
       </div>
-
-      <div class="legend">
-        <svg id="land-legend"></svg>
-      </div>
-
+      <div class="legend"><svg id="land-legend"></svg></div>
       <p class="note" id="land-note"></p>
-
-      <!-- Selected location's temperature history -->
       <section class="series">
-
         <div class="series-head">
-
-          <h3 id="land-series-title">
-            Global land-mean temperature
-          </h3>
-
-          <button id="land-clear" type="button" hidden>
-            Back to global mean
-          </button>
-
+          <h3 id="land-series-title">Global land-mean temperature</h3>
+          <button id="land-clear" type="button" hidden>Back to global mean</button>
         </div>
-
         <p class="series-sub" id="land-series-sub"></p>
-
-        <svg
-          id="land-series"
-          role="img"
-          aria-label="Annual land temperature with the fitted trend line from 1850 to the selected end year"
-        ></svg>
-
-        <p class="hint">
-          Click or drag along the chart to move the map to that year ·
-          the grey line is the global land mean for comparison.
-        </p>
-
+        <svg id="land-series" role="img" aria-label="Annual land temperature with the fitted trend line from 1850 to the selected end year"></svg>
+        <p class="hint">Click or drag along the chart to move the map to that year · the grey line is the global land mean for comparison.</p>
       </section>
-
-      <p class="source">
-        <strong>Data:</strong>
-        MIROC6 historical run (r5i1p1f1), near-surface air temperature
-        (<code>tas</code>), interpolated to a 1°×1° grid and masked to
-        cells with more than 5% land and clipped to the coastline.
-        The first trend shown is 1850–1859 (a fit needs enough years
-        to be meaningful).
-      </p>
-
+      <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), near-surface air temperature (<code>tas</code>), interpolated to a 1°×1° grid and masked to cells with more than 5% land and clipped to the coastline. The first trend shown is 1850–1859 (a fit needs enough years to be meaningful).</p>
     </div>
-
     <div class="beat">
-      <p>
-        While land temperatures respond quickly to rising greenhouse gas
-        concentrations, the ocean absorbs much of the excess heat.
-        This makes ocean warming another important part of the climate story.
-      </p>
+      <p>While land temperatures respond quickly to rising greenhouse gas concentrations, the ocean absorbs much of the excess heat. This makes ocean warming another important part of the climate story.</p>
     </div>
-
   </section>
-
 
   <!-- SEA INTRODUCTION -->
   <section id="sea" data-nav="Sea">
-
     <div class="beat">
-
       <h2>Now the ocean</h2>
-
       <div class="bignum">~90%</div>
-
-      <p class="bignum-cap">
-        of the extra heat trapped by greenhouse gases has gone into the ocean.
-      </p>
-
-      <p class="note">
-        TODO: cite the source for this figure (for example, IPCC AR6 or NOAA)
-        before publishing.
-      </p>
-
+      <p class="bignum-cap">of the extra heat trapped by greenhouse gases has gone into the ocean.</p>
+      <p class="note">TODO: cite the source for this figure (for example, IPCC AR6 or NOAA) before publishing.</p>
     </div>
-
   </section>
 
-
-  <!-- GLOBAL OCEAN TEMPERATURE -->
+  <!-- GLOBAL OCEAN TEMPERATURE (scroll-drawn version still a placeholder) -->
   <section id="global" data-nav="Global">
-
     <div class="scrolly" id="global-scrolly">
-
-      <div class="scrolly-viz">
-
-        <div class="viz-slot" id="global-viz">
-          <span>
-            Global-mean SST line chart, drawn by scroll (#global-viz)
-          </span>
-        </div>
-
-      </div>
-
+      <div class="scrolly-viz"><div class="viz-slot" id="global-viz"><span>Global-mean SST line chart, drawn by scroll (#global-viz)</span></div></div>
       <div class="scrolly-steps">
-
-        <div class="step" data-step="1">
-          <p>
-            1850 to 1900: placeholder for the early, relatively flat stretch.
-          </p>
-        </div>
-
-        <div class="step" data-step="2">
-          <p>
-            Mid-century: placeholder for changes in global ocean temperatures.
-          </p>
-        </div>
-
-        <div class="step" data-step="3">
-          <p>
-            After 1980: placeholder for the acceleration in ocean warming.
-          </p>
-        </div>
-
+        <div class="step" data-step="1"><p>1850 to 1900: placeholder for the early, relatively flat stretch.</p></div>
+        <div class="step" data-step="2"><p>Mid-century: placeholder for changes in global ocean temperatures.</p></div>
+        <div class="step" data-step="3"><p>After 1980: placeholder for the acceleration in ocean warming.</p></div>
       </div>
-
     </div>
-
   </section>
 
-
-  <!-- OCEAN TEMPERATURE MAP -->
-  <section id="map" data-nav="Map">
-
+  <!-- OCEAN TEMPERATURE MAP (this section was renamed sea-map so it no longer shares an id with the map canvas) -->
+  <section id="sea-map" data-nav="Map">
     <div class="beat">
-
       <h2>Where is it warming fastest?</h2>
-
-      <p>
-        Move the slider to filter by trend, scrub the years, then click
-        any cell to see its own history.
-      </p>
-
+      <p>Move the slider to filter by trend, scrub the years, then click any cell to see its own history.</p>
     </div>
-
-    <div class="viz-slot" id="sea-viz">
-      <span>
-        Sea surface temperature map: trend, year scrubber, threshold slider (#sea-viz)
-      </span>
+    <div class="viz-root" id="sea-viz">
+      <h2 class="subtitle" id="subtitle">A per-cell linear trend of annual-mean SST, fitted over 1850–2014</h2>
+      <div class="controls">
+        <button id="play" type="button" aria-label="Play">▶</button>
+        <label class="slider">
+          <span>End year <strong id="year-label">2014</strong></span>
+          <input id="year" type="range" min="1851" max="2014" step="1" value="2014">
+        </label>
+        <div class="toggle" role="radiogroup" aria-label="Units">
+          <label><input type="radio" name="mode" value="rate" checked> °C / decade</label>
+          <label><input type="radio" name="mode" value="total"> Total change (°C)</label>
+        </div>
+      </div>
+      <p class="hint">Adjust the threshold to highlight areas warming at or above that rate. Cells below it fade out; the percentage is the share of ocean area (weighted by latitude) at or above it.</p>
+      <p class="hint">Ctrl/⌘ + scroll or pinch to zoom · drag to pan · double-click or use the ⟲ button to reset</p>
+      <div class="map-wrap">
+        <canvas id="map"></canvas>
+        <svg id="map-axes"></svg>
+        <div class="zoom-controls">
+          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="zoom-reset" aria-label="Reset zoom">⟲</button>
+        </div>
+        <div id="tooltip" class="tooltip" hidden></div>
+      </div>
+      <div class="legend"><svg id="legend"></svg><span class="legend-land"><i></i> land</span></div>
+      <p class="note" id="note"></p>
+      <section class="series" id="cell-viz">
+        <div class="series-head">
+          <h2 id="series-title">Global-mean SST</h2>
+          <button id="clear-cell" type="button" hidden>Back to global mean</button>
+        </div>
+        <p class="series-sub" id="series-sub"></p>
+        <svg id="series" role="img" aria-label="Annual SST with the fitted trend line from 1850 to the selected end year"></svg>
+        <p class="hint">Click or drag along the chart to move the map to that year · click any ocean cell on the map to see its yearly SST.</p>
+      </section>
+      <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), sea-surface temperature (<code>tos</code>), on the model's native grid of about 1°×1° cells.</p>
     </div>
-
-    <div
-      class="viz-slot"
-      id="cell-viz"
-      style="min-height:30vh; margin-top:1.5rem"
-    >
-      <span>
-        Selected cell's yearly line chart (#cell-viz)
-      </span>
-    </div>
-
   </section>
-
 
   <!-- EL NIÑO -->
   <section id="elnino" data-nav="El Niño">
-
     <div class="beat">
-
       <h2>Does warming change El Niño?</h2>
-
-      <p>
-        El Niño is a recurring climate pattern involving warmer-than-average
-        sea surface temperatures in the central and eastern tropical Pacific.
-        Explore how its strength or frequency compares across the record.
-        Keep conclusions modest and match them to what the model data shows.
-      </p>
-
+      <p>El Niño is a recurring climate pattern involving warmer-than-average sea surface temperatures in the central and eastern tropical Pacific. Explore how its strength or frequency compares across the record. Keep conclusions modest and match them to what the model data shows.</p>
     </div>
-
-    <div class="viz-slot" id="elnino-viz">
-      <span>
-        El Niño view, for example a Niño 3.4 index line (#elnino-viz)
-      </span>
-    </div>
-
+    <div class="viz-slot" id="elnino-viz"><span>El Niño view, for example a Niño 3.4 index line (#elnino-viz)</span></div>
   </section>
-
 
   <!-- REGIONAL COMPARISON -->
   <section id="compare" data-nav="Compare">
-
     <div class="beat">
-
       <h2>Not every place warms equally</h2>
-
-      <p>
-        Pick two regions (for example, the Arctic and the tropics)
-        and compare how their temperature trends differ.
-      </p>
-
+      <p>Pick two regions (for example, the Arctic and the tropics) and compare how their temperature trends differ.</p>
     </div>
-
-    <div class="viz-slot" id="compare-viz">
-      <span>
-        Two-region comparison (#compare-viz)
-      </span>
-    </div>
-
+    <div class="viz-slot" id="compare-viz"><span>Two-region comparison (#compare-viz)</span></div>
   </section>
-
 
   <!-- SAN DIEGO -->
   <section id="san-diego" data-nav="San Diego">
-
     <div class="beat">
-
       <h2>Zoom in on San Diego</h2>
-
-      <p>
-        One coastline where land and ocean meet. Note that model cells
-        are far coarser than a city.
-      </p>
-
+      <p>One coastline where land and ocean meet. Note that model cells are far coarser than a city.</p>
     </div>
-
-    <div class="viz-slot" id="sandiego-viz">
-      <span>
-        San Diego focus (#sandiego-viz)
-      </span>
-    </div>
-
+    <div class="viz-slot" id="sandiego-viz"><span>San Diego focus (#sandiego-viz)</span></div>
   </section>
-
 
   <!-- PRECIPITATION -->
   <section id="precip" data-nav="Rain">
-
     <div class="beat">
-
       <h2>Temperature is only half the picture</h2>
-
-      <p>
-        Rainfall shifts too, and El Niño years can swing San Diego's winters.
-        Explore how winter Niño 3.4 anomalies relate to winter precipitation
-        in the model.
-      </p>
-
+      <p>Rainfall shifts too, and El Niño years can swing San Diego's winters. Explore how winter Niño 3.4 anomalies relate to winter precipitation in the model.</p>
     </div>
-
-    <div class="viz-slot" id="precip-viz">
-      <span>
-        Precipitation graph (#precip-viz)
-      </span>
-    </div>
-
+    <div class="viz-slot" id="precip-viz"><span>Precipitation graph (#precip-viz)</span></div>
   </section>
-
 
   <!-- IMPACTS -->
   <section id="impacts" data-nav="Impacts">
-
     <div class="beat">
-
       <h2>What it means</h2>
-
-      <p>
-        <strong>Storms.</strong>
-        Placeholder. Add one or two sourced sentences about how
-        ocean warming can influence storms and precipitation.
-      </p>
-
-      <p>
-        <strong>Sea life.</strong>
-        Placeholder. Add one or two sourced sentences about how
-        warming oceans affect marine ecosystems.
-      </p>
-
+      <p><strong>Storms.</strong> Placeholder. Add one or two sourced sentences about how ocean warming can influence storms and precipitation.</p>
+      <p><strong>Sea life.</strong> Placeholder. Add one or two sourced sentences about how warming oceans affect marine ecosystems.</p>
     </div>
-
   </section>
-
 
   <!-- CREDITS -->
   <section id="credits" data-nav="Credits">
-
     <div class="beat">
-
       <h2>Credits and data</h2>
-
-      <p class="note">
-        Data: MIROC6 historical run (r5i1p1f1), 1850–2014.
-        Add land temperature and precipitation sources, team names,
-        and the course.
-      </p>
-
+      <p class="note">Data: MIROC6 historical run (r5i1p1f1), 1850–2014. Add land temperature and precipitation sources, team names, and the course.</p>
     </div>
-
   </section>
 
-
-  <!-- External libraries -->
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-
-  <!-- Land and sea visualizations -->
   <script src="js/land.js"></script>
-  <script src="js/sea.js"></script>
-
-  <!-- Main page initialization -->
   <script type="module" src="js/main.js"></script>
-
 </body>
 </html>

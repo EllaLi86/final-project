@@ -15,6 +15,7 @@
 // --------------------------------------------------
 
 import { initClimatePanels } from "./climate-panels.js";
+import "./sea.js";
 
 
 // --------------------------------------------------
@@ -286,7 +287,7 @@ steps.forEach(s => stepObserver.observe(s));
 const climateContainer = document.querySelector("#precip-viz");
 
 if (climateContainer) {
-  d3.json("../data/extras.json")
+  d3.json("data/extras.json")
     .then(data => {
       initClimatePanels(climateContainer, data);
     })
