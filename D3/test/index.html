@@ -8,6 +8,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="land.css">
+  <link rel="stylesheet" href="sea.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
@@ -28,7 +30,58 @@
   <section id="land" data-nav="Land">
     <div class="beat"><h2>Start on land</h2>
       <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Look up a city, state, or country to see its trend.</p></div>
-    <div class="viz-slot" id="land-viz"><span>Land temperature map + location lookup + trend line (#land-viz)</span></div>
+
+    <!-- Land visualization (land.js). Needs land.css, topojson-client and land.js at the bottom of the page. -->
+    <div id="land-viz">
+      <p class="land-sub" id="land-subtitle"></p>
+      <div class="controls">
+        <button id="land-play" type="button" aria-label="Play">▶</button>
+        <label class="slider">
+          <span>End year <strong id="land-year-label">2014</strong></span>
+          <input id="land-year" type="range" min="1859" max="2014" step="1" value="2014">
+        </label>
+        <div class="toggle" role="radiogroup" aria-label="Land units">
+          <label><input type="radio" name="land-mode" value="rate" checked> °C / decade</label>
+          <label><input type="radio" name="land-mode" value="total"> Total change (°C)</label>
+        </div>
+        <label class="land-find">Find a city
+          <input id="land-city" list="land-cities" placeholder="Any city, e.g. Tokyo" autocomplete="off">
+          <datalist id="land-cities"></datalist>
+        </label>
+        <button id="land-find-btn" type="button">Search</button>
+        <span id="land-find-status" class="muted" role="status"></span>
+      </div>
+      <p class="hint">Scroll or pinch to zoom · drag to pan · double-click or use the ⟲ button to reset · hover a cell for its country and nearest city · click a city dot, a cell, or search any city to chart its yearly temperature.</p>
+      <div class="land-wrap">
+        <canvas id="land-map"></canvas>
+        <svg id="land-axes"></svg>
+        <div class="zoom-controls">
+          <button type="button" id="land-zoom-in" aria-label="Zoom in">+</button>
+          <button type="button" id="land-zoom-out" aria-label="Zoom out">−</button>
+          <button type="button" id="land-zoom-reset" aria-label="Reset zoom">⟲</button>
+        </div>
+        <div id="land-tooltip" class="tooltip" hidden></div>
+      </div>
+
+      <div class="legend">
+        <svg id="land-legend"></svg>
+      </div>
+
+      <p class="note" id="land-note"></p>
+
+      <section class="series">
+        <div class="series-head">
+          <h3 id="land-series-title">Global land-mean temperature</h3>
+          <button id="land-clear" type="button" hidden>Back to global mean</button>
+        </div>
+        <p class="series-sub" id="land-series-sub"></p>
+        <svg id="land-series" role="img" aria-label="Annual land temperature with the fitted trend line from 1850 to the selected end year"></svg>
+        <p class="hint">Click or drag along the chart to move the map to that year · the grey line is the global land mean for comparison.</p>
+      </section>
+
+      <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), near-surface air temperature (<code>tas</code>), interpolated to a 1°×1° grid and masked to cells with more than 5% land and clipped to the coastline. The first trend shown is 1850–1859 (a fit needs enough years to be meaningful).</p>
+    </div>
+
     <div class="beat"><p>caption</p></div>
   </section>
 
@@ -91,7 +144,7 @@
   <!-- SEA 6. What it means -->
   <section id="impacts" data-nav="Impacts">
     <div class="beat"><h2>What it means</h2>
-      <p><strong>Impacts</strong> TBD</p>
+      <p><strong>Impacts</strong> TBD</p></div>
   </section>
 
   <section id="credits" data-nav="Credits">
@@ -99,6 +152,9 @@
       <p class="note">Data: MIROC6 historical run (r5i1p1f1), 1850&ndash;2014.</p></div>
   </section>
 
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="land.js"></script>
+  <script src="sea.js"></script>
   <script type="module" src="main.js"></script>
 </body>
 </html>
