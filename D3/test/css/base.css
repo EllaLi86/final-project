@@ -53,13 +53,82 @@ p{margin:0 0 1.1rem}
 .rail-track{position:relative;height:100%;width:8px;border-radius:4px;overflow:hidden;
   background:linear-gradient(to bottom,var(--cold),#f1ede2 50%,var(--hot))}
 .rail-cover{position:absolute;inset:auto 0 0 0;height:100%;background:var(--bg);opacity:.92}
-.tick{position:absolute;right:-6px;width:20px;height:20px;transform:translateY(-50%);display:block}
-.tick::before{content:"";position:absolute;right:6px;top:50%;width:8px;height:2px;margin-top:-1px;background:var(--ink);opacity:.5}
-.tick span{position:absolute;right:26px;top:50%;transform:translateY(-50%);white-space:nowrap;font:500 .8rem var(--font-display);
-  background:var(--bg);padding:.1rem .45rem;border-radius:3px;opacity:0;transition:opacity .2s;pointer-events:none}
-.tick:hover span,.tick:focus-visible span,.tick.is-active span{opacity:1}
-.tick.is-active::before{opacity:1;width:12px}
+
 .topbar{position:fixed;inset:0 0 auto 0;height:5px;z-index:10;background:var(--line)}
 .topbar i{display:block;height:100%;width:0;background:linear-gradient(to right,var(--cold),#f1ede2,var(--hot))}
 @media (min-width:900px){.rail{display:block}.topbar{display:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stripes i{animation:none}.step p{transition:none}}
+
+/* Prevent global thermometer styles from affecting D3 axes */
+.cp svg .tick {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  right: auto;
+  transform: none;
+}
+
+.cp svg .tick::before,
+.cp svg .tick::after {
+  content: none;
+}
+
+.cp svg .tick text {
+  position: static;
+  transform: none;
+  background: none;
+  padding: 0;
+  opacity: 1;
+  font: 12px var(--font-display);
+  fill: var(--muted);
+  white-space: normal;
+  pointer-events: none;
+}
+
+.rail .tick {
+  position: absolute;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  display: block;
+}
+
+.rail .tick::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--ink);
+  opacity: .5;
+}
+
+.rail .tick span {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font: 500 .8rem var(--font-display);
+  background: var(--bg);
+  padding: .1rem .45rem;
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+
+.rail .tick:hover span,
+.rail .tick:focus-visible span,
+.rail .tick.is-active span {
+  opacity: 1;
+}
+
+.rail .tick.is-active::before {
+  opacity: 1;
+  width: 12px;
+}

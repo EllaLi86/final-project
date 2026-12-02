@@ -105,3 +105,9 @@ const stepObserver = new IntersectionObserver(es => es.forEach(e => {
   }));
 }), { rootMargin: "-50% 0px -50% 0px" });
 steps.forEach(s => stepObserver.observe(s));
+
+// Temperature + El Nino + rain panels (needs data/extras.json from export_climate_extras.py)
+import { initClimatePanels } from "./climate-panels.js";
+d3.json("data/extras.json")
+  .then(d => initClimatePanels(document.querySelector("#precip-viz"), d))
+  .catch(err => console.warn("climate panels not loaded:", err));
