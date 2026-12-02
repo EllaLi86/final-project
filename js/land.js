@@ -7,7 +7,7 @@
 // (state, meta, zoom, draw, ...) that share one global scope with any other classic script.
 // Without the wrapper, a repeated name would be a SyntaxError and neither plot would work.
 (() => {
-const DATA = "../data/";            // land_* files: D3/data/ is one level above D3/test/
+const DATA = "data/";            // land_* files: D3/data/ is one level above D3/test/
 const MODES = {
   rate:  { limit: 0.3, unit: "°C/decade", fmt: d3.format("+.3f"), label: "Trend" },
   total: { limit: 3,   unit: "°C",        fmt: d3.format("+.2f"), label: "Trend × years" },
