@@ -98,7 +98,6 @@
 .cmp-stat-num { font: 700 2.4rem/1.1 var(--font-display, system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .cmp-stat-a .cmp-stat-num { color: var(--cmp-a); }
 .cmp-stat-b .cmp-stat-num { color: var(--cmp-b); }
-.cmp-stat-rate { font-size: 0.85rem; color: var(--cmp-muted); }
 .cmp-stat-cap { margin: 0.5rem 0 1.25rem; }
 
 /* ---- line chart ---- */
@@ -125,16 +124,8 @@
 
 .cmp-chartcap { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--cmp-muted); }
 .cmp-takeaway { margin: 0.5rem 0 0; max-width: 40rem; }
-.cmp-takeaway .cmp-take-main { display: block; font: 600 clamp(1.35rem, 2.4vw + 0.6rem, 1.8rem)/1.25 var(--font-display, system-ui, sans-serif); }
-.cmp-takeaway .cmp-take-num { font-size: 1.25em; font-weight: 800; }
-.cmp-takeaway .cmp-take-note { display: block; margin-top: 4px; font-size: 0.85rem; color: var(--cmp-muted); }
+.cmp-takeaway .cmp-take-main { display: block; font: 600 clamp(1.15rem, 1.5vw + 0.65rem, 1.45rem)/1.3 var(--font-display, system-ui, sans-serif); }
 
-.cmp-method { margin: 0.75rem 0 0; max-width: 40rem; font-size: 0.8rem; color: var(--cmp-muted); }
-.cmp-method summary { cursor: pointer; }
-.cmp-method summary:hover { color: var(--cmp-ink); }
-.cmp-method ul { margin: 0.5rem 0 0; padding-left: 1.1rem; }
-.cmp-method li { margin: 0 0 0.4rem; line-height: 1.45; }
-.cmp-method b { font-weight: 600; }
 
 @media (max-width: 600px) {
   .cmp-pair { gap: 4px 8px; }
@@ -145,9 +136,9 @@
 @media (prefers-reduced-motion: reduce) { .compare * { transition: none !important; } }
 
 /* ---- fit with the page: fonts, column widths ---- */
-.compare .cmp-note, .compare .cmp-caption, .compare .cmp-chartcap, .compare .compare-sub, .compare .cmp-stat-rate,
+.compare .cmp-note, .compare .cmp-caption, .compare .cmp-chartcap, .compare .compare-sub,
 .compare .cmp-hl-lab, .compare .cmp-hl-mid, .compare .cmp-pick, .compare .cmp-pair select, .compare .cmp-pair button,
-.compare .cmp-take-note, .compare .cmp-method, .compare .cmp-tip, .compare .cmp-h, .compare .cmp-stat-num,
+.compare .cmp-tip, .compare .cmp-h, .compare .cmp-stat-num,
 .compare .cmp-hl-num, .compare .cmp-take-main { font-family: var(--cmp-font); }
 .compare svg text { font-family: var(--cmp-font); }
 .compare .cmp-pair select, .compare .cmp-pair button { background: transparent; }
@@ -157,7 +148,7 @@
 .cmp-head, .cmp-prose, .cmp-hl { max-width: var(--cmp-col); margin-inline: auto; }
 .cmp-lolli, .compare-chart, .compare-sub, .cmp-pair, .cmp-takeaway { max-width: 60rem; margin-inline: auto; }
 .cmp-lolli, .compare-chart { display: block; }
-.cmp-section > .cmp-h, .cmp-section > .cmp-note, .cmp-section > .cmp-caption, .cmp-section > .cmp-chartcap, .cmp-section > .cmp-method {
+.cmp-section > .cmp-h, .cmp-section > .cmp-note, .cmp-section > .cmp-caption, .cmp-section > .cmp-chartcap {
   max-width: var(--cmp-col); margin-left: max(0px, calc((100% - 60rem) / 2)); margin-right: auto;
 }
 .cmp-pair { grid-template-columns: minmax(0, 20rem) auto minmax(0, 20rem); justify-content: start; }
@@ -165,3 +156,24 @@
 
 /* the host page gives every <section> 7rem of padding; this block already has its own spacing */
 .cmp-section { padding: 0; }
+
+/* Panels: same frame as the other graphs on the team page (uses its variables when present) */
+.compare .cmp-panel {
+  max-width: var(--graph-width, 70rem); margin: 1.5rem auto; padding: var(--graph-padding, clamp(1rem, 2.5vw, 2rem));
+  background: var(--surface, rgba(255, 255, 255, 0.30));
+  border: 1px solid var(--panel-border, color-mix(in srgb, var(--ink, #10222e) 24%, transparent));
+  border-radius: var(--graph-radius, 14px);
+}
+.compare .cmp-panel > * { max-width: none; margin-left: 0; margin-right: 0; }
+.compare .cmp-panel > .cmp-note, .compare .cmp-panel > .cmp-caption { max-width: 40rem; }
+.compare .cmp-panel > .cmp-h { margin-top: 0; }
+.compare .cmp-lolli, .compare .compare-chart, .compare .cmp-pair, .compare .compare-sub { max-width: none; margin-inline: 0; }
+
+/* the takeaway sits inside the panel, right under the chart */
+.compare .cmp-panel > .cmp-takeaway { max-width: none; margin: 1rem 0 0; }
+
+/* Team page: neutralise the placeholder frame on .viz-slot */
+#compare-viz, #sandiego-viz { display: block; border: 0; padding: 0; min-height: 0; max-width: none; text-align: left; place-items: unset; }
+
+/* narrative paragraphs use the page's body font (the host's .viz-slot sets the display font on everything inside) */
+.compare .cmp-prose, .compare .cmp-prose p { font-family: var(--font-body, Georgia, serif); }
