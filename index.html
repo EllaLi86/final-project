@@ -11,6 +11,8 @@
   <link rel="stylesheet" href="css/land.css">
   <link rel="stylesheet" href="css/sea.css">
   <link rel="stylesheet" href="css/climate-panels.css">
+  <link rel="stylesheet" href="css/compare-regions.css">
+  <link rel="stylesheet" href="css/sandiego.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
@@ -160,19 +162,11 @@
 
   <!-- REGIONAL COMPARISON -->
   <section id="compare" data-nav="Compare">
-    <div class="beat">
-      <h2>Not every place warms equally</h2>
-      <p>Pick two regions (for example, the Arctic and the tropics) and compare how their temperature trends differ.</p>
-    </div>
     <div class="viz-slot" id="compare-viz"><span>Two-region comparison (#compare-viz)</span></div>
   </section>
 
   <!-- SAN DIEGO -->
   <section id="san-diego" data-nav="San Diego">
-    <div class="beat">
-      <h2>Zoom in on San Diego</h2>
-      <p>One coastline where land and ocean meet. Note that model cells are far coarser than a city.</p>
-    </div>
     <div class="viz-slot" id="sandiego-viz"><span>San Diego focus (#sandiego-viz)</span></div>
   </section>
 
@@ -205,5 +199,11 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <script src="js/land.js"></script>
   <script type="module" src="js/main.js"></script>
+  <script type="module">
+  import { initCompare } from "./js/compare-regions.js";
+  import { initSanDiego } from "./js/sandiego.js";
+  initCompare(document.getElementById("compare-viz"), { base: "data/" });
+  initSanDiego(document.getElementById("sandiego-viz"), { base: "data/" });
+  </script>
 </body>
 </html>

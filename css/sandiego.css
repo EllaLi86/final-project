@@ -1,0 +1,85 @@
+/* San Diego: land vs. ocean. Scoped under .sd. Picks up the page theme (--ink, --muted, --line, --hot, --cold,
+   --font-display, --col, --wide) when they exist; the fallbacks make it work on its own. */
+.sd {
+  --sd-land: #75451f;                      /* near-surface air temperature over land (dark brown) */
+  --sd-sea: #17658d;                       /* sea surface temperature (dark blue) */
+  --sd-ink: var(--ink, #10222e);
+  --sd-muted: color-mix(in srgb, var(--ink, #10222e) 86%, transparent);   /* a little stronger than the page default, for contrast on orange */
+  --sd-line: var(--line, #c9d2d8);
+  --sd-col: var(--col, 38rem);
+  --sd-font: var(--font-display, system-ui, sans-serif);
+  color: var(--sd-ink); max-width: var(--wide, 70rem); margin: 0 auto; padding: 0;
+}
+@media (min-width: 900px) { .sd { padding: 0 1rem; } }
+
+.sd-head, .sd-prose { max-width: var(--sd-col); margin-inline: auto; }
+.sd-head { margin-bottom: 1.25rem; }
+.sd-title { margin: 0 0 1rem; font-family: var(--sd-font); font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.sd-deck { margin: 0; font-size: 1.35rem; line-height: 1.4; color: var(--sd-muted); }
+.sd-prose p { margin: 0 0 1.1rem; }
+.sd-prose b { font-weight: 600; }
+.sd-intro { margin-bottom: 1.5rem; }
+.sd-outro { margin-top: 2rem; margin-bottom: 0; }
+
+/* chart block: everything shares the chart's left edge */
+.sd-block > * { max-width: 60rem; margin-inline: auto; }
+.sd-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 20rem)); gap: 4px 36px; justify-content: start; }
+.sd-stat-name { font: 600 1.05rem var(--sd-font); line-height: 1.25; }
+.sd-stat-sub { font: 0.85rem var(--sd-font); color: var(--sd-muted); }
+.sd-stat-num { font: 700 2.4rem/1.1 var(--sd-font); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sd-stat-land .sd-stat-num { color: var(--sd-land); }
+.sd-stat-sea .sd-stat-num { color: var(--sd-sea); }
+.sd-stat-sub, .sd-note, .sd-chartcap, .sd-readout, .sd-note { margin: 0.5rem 0 1rem; font-size: 0.85rem; line-height: 1.5; }
+.sd-readout { margin: 0 auto 4px; min-height: 1.5em; font-size: 0.95rem; font-variant-numeric: tabular-nums; }
+.sd-readout .c-land { color: var(--sd-land); font-weight: 600; }
+.sd-readout .c-sea { color: var(--sd-sea); font-weight: 600; }
+
+.sd-chart { display: block; width: 100%; height: 340px; overflow: visible; touch-action: pan-y; }
+.sd-chart text { font-family: var(--sd-font); }
+.sd-chart .sd-axis text, .sd-chart .sd-ytitle { fill: var(--sd-muted); font-size: 12px; }
+.sd-chart .sd-axis line, .sd-chart .sd-axis path { stroke: var(--sd-line); }
+.sd-chart .sd-grid line { stroke: var(--sd-line); opacity: 0.22; }
+.sd-chart .sd-zero { stroke: var(--sd-ink); opacity: 0.7; stroke-width: 1.5; }
+.sd-chart .sd-roll { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.sd-chart .sd-s-land .sd-roll { stroke: var(--sd-land); }
+.sd-chart .sd-s-sea .sd-roll { stroke: var(--sd-sea); }
+.sd-chart .sd-s-land .sd-end, .sd-chart .sd-s-land .sd-endlabel, .sd-chart .sd-dot-land { fill: var(--sd-land); }
+.sd-chart .sd-s-sea .sd-end, .sd-chart .sd-s-sea .sd-endlabel, .sd-chart .sd-dot-sea { fill: var(--sd-sea); }
+.sd-chart .sd-endlabel { font-size: 13px; font-weight: 600; }
+.sd-chart .sd-cursor { stroke: var(--sd-muted); stroke-dasharray: 3 3; pointer-events: none; }
+.sd-chart .sd-dot { stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.sd-chart .sd-overlay { fill: transparent; cursor: crosshair; }
+.sd-chartcap { margin: 0.5rem 0 0; font-size: 0.85rem; }
+
+.sd-takeaway { margin: 1rem auto 0; }
+.sd-take-h { margin: 0 0 0.35rem; font: 700 clamp(1.35rem, 2.4vw + 0.6rem, 1.8rem)/1.25 var(--sd-font); }
+.sd-take-p { margin: 0; max-width: var(--sd-col); }
+.sd-source { margin: 1rem 0 0; font-size: 0.85rem; line-height: 1.5; }
+
+@media (max-width: 600px) {
+  .sd-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 12px; }
+  .sd-stat-num { font-size: 1.7rem; }
+  .sd-chart { height: 300px; }
+}
+
+/* the host page gives every <section> 7rem of padding; this block already has its own spacing */
+.sd-block { padding: 0; }
+
+/* Panel: same frame as the other graphs on the team page */
+.sd-block > .sd-panel {
+  max-width: var(--graph-width, 70rem); margin: 1.5rem auto; padding: var(--graph-padding, clamp(1rem, 2.5vw, 2rem));
+  background: var(--surface, rgba(255, 255, 255, 0.30));
+  border: 1px solid var(--panel-border, color-mix(in srgb, var(--ink, #10222e) 24%, transparent));
+  border-radius: var(--graph-radius, 14px);
+}
+.sd-panel > * { max-width: none; margin-left: 0; margin-right: 0; }
+.sd-panel > .sd-note, .sd-panel > .sd-chartcap, .sd-panel > .sd-source { max-width: var(--sd-col); }
+.sd-panel > .sd-source { margin-top: 0.75rem; }
+/* the takeaway is narrative text, set apart from the graph */
+.sd-block > .sd-takeaway { max-width: var(--sd-col); margin: 2.75rem auto 0; }
+
+/* Team page: neutralise the placeholder frame on .viz-slot */
+#sandiego-viz { display: block; border: 0; padding: 0; min-height: 0; max-width: none; text-align: left; place-items: unset; }
+
+/* narrative paragraphs use the page's body font (the host's .viz-slot sets the display font on everything inside) */
+.sd .sd-prose, .sd .sd-prose p, .sd .sd-take-p { font-family: var(--font-body, Georgia, serif); }

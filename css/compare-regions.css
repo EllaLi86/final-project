@@ -1,0 +1,179 @@
+/* Chapter 4: The Geography of Warming. Everything is scoped under .compare so it cannot affect other sections.
+   The page theme can override the variables below; the fallbacks make it work on its own. */
+.compare {
+  --cmp-a: #7b3fa6;                       /* selected region A (violet) */
+  --cmp-b: #1c8a5c;                       /* selected region B (green) */
+  --cmp-hot: var(--hot, #d9702a);         /* above the global average (page theme colour if defined) */
+  --cmp-cool: var(--cold, #6b93b8);       /* below the global average */
+  --cmp-ink: var(--ink, #10222e);
+  --cmp-muted: var(--muted, #52606b);
+  --cmp-line: var(--line, #c9d2d8);
+  position: relative;
+  color: var(--cmp-ink);
+  --cmp-col: var(--col, 38rem);           /* text column, same as the page's .beat */
+  --cmp-wide: var(--wide, 70rem);
+  --cmp-font: var(--font-display, system-ui, sans-serif);
+  max-width: var(--cmp-wide);
+  margin: 0 auto;
+  padding: 0;
+}
+@media (min-width: 900px) { .compare { padding: 0 1rem; } }   /* keeps clear of the fixed thermometer rail */
+.compare .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+.compare .swatch-a { background: var(--cmp-a); }
+.compare .swatch-b { background: var(--cmp-b); }
+
+/* ---- text ---- */
+.cmp-head { margin-top: 0; margin-bottom: 1.25rem; }
+.cmp-title { margin: 0 0 1rem; font-family: var(--cmp-font); font-size: clamp(1.9rem, 4vw, 3rem); font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.cmp-deck { margin: 0; font-size: 1.35rem; line-height: 1.4; color: var(--cmp-muted); }
+.cmp-prose { font-size: inherit; line-height: inherit; }
+.cmp-prose p { margin: 0 0 1em; }
+.cmp-intro { margin-bottom: 2rem; }
+.cmp-bridge { margin-top: 3.5rem; margin-bottom: 3.5rem; }
+.cmp-outro { margin-top: 3rem; margin-bottom: 0; }
+.cmp-intro b { font-weight: 600; }
+.cmp-hl { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.5rem; margin: 0.25rem 0 1rem; }
+.cmp-hl-item { display: flex; flex-direction: column; }
+.cmp-hl-num { font: 700 clamp(2.4rem, 6vw, 3.2rem)/1.05 var(--font-display, system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-hl-hot { color: var(--cmp-hot); }
+.cmp-hl-cool { color: var(--cmp-cool); }
+.cmp-hl-lab { font-size: 0.9rem; color: var(--cmp-muted); }
+.cmp-hl-mid { color: var(--cmp-muted); font-style: italic; }
+.cmp-section { margin: 0; }
+.cmp-h { margin: 0 0 0.35rem; font-family: var(--font-display, system-ui, sans-serif); font-size: 1.5rem; line-height: 1.2; }
+.cmp-note { margin: 0 0 1rem; max-width: 40rem; color: var(--cmp-muted); font-size: 0.95rem; }
+.cmp-caption { margin: 0.75rem 0 0; max-width: 40rem; color: var(--cmp-muted); font-size: 0.85rem; line-height: 1.5; }
+
+/* ---- diverging lollipop ---- */
+.cmp-lolli { display: block; width: 100%; overflow: visible; user-select: none; }
+.cmp-lolli .lol-bg-below { fill: color-mix(in srgb, var(--cmp-ink) 5%, transparent); }
+.cmp-lolli .lol-bg-above { fill: color-mix(in srgb, var(--cmp-hot) 9%, transparent); }
+.cmp-lolli .lol-side { font: 600 12px system-ui, sans-serif; letter-spacing: 0.02em; }
+.cmp-lolli .lol-side-below { fill: color-mix(in srgb, var(--cmp-cool) 70%, var(--cmp-ink)); }
+.cmp-lolli .lol-side-above { fill: color-mix(in srgb, var(--cmp-hot) 80%, var(--cmp-ink)); }
+.cmp-lolli .lol-center { font: 12px system-ui, sans-serif; fill: var(--cmp-muted); }
+.cmp-lolli .lol-axis { stroke: var(--cmp-ink); stroke-width: 1.5; stroke-dasharray: 4 3; opacity: 0.7; }
+.cmp-lolli .lol-row { cursor: pointer; outline: none; }
+.cmp-lolli .lol-hit { fill: transparent; }
+.cmp-lolli .lol-row:hover .lol-hit, .cmp-lolli .lol-row:focus-visible .lol-hit { fill: color-mix(in srgb, var(--cmp-ink) 5%, transparent); }
+.cmp-lolli .lol-dot, .cmp-lolli .lol-stem, .cmp-lolli .lol-name { transition: r 0.15s, stroke-width 0.15s; }
+.cmp-lolli .lol-row:hover .lol-dot, .cmp-lolli .lol-row:focus-visible .lol-dot { r: 9px; }
+.cmp-lolli .lol-row:hover .lol-stem, .cmp-lolli .lol-row:focus-visible .lol-stem { stroke-width: 4; }
+.cmp-lolli .lol-row:hover .lol-name, .cmp-lolli .lol-row:focus-visible .lol-name { text-decoration: underline; text-underline-offset: 3px; }
+.cmp-lolli .lol-stem { stroke-width: 3; stroke-linecap: round; }
+.cmp-lolli .lol-stem.lol-above, .cmp-lolli .lol-dot.lol-above { stroke: var(--cmp-hot); fill: var(--cmp-hot); }
+.cmp-lolli .lol-stem.lol-below, .cmp-lolli .lol-dot.lol-below { stroke: var(--cmp-cool); fill: var(--cmp-cool); }
+.cmp-lolli .lol-dot { stroke: none; }
+.cmp-lolli .lol-ring { fill: none; stroke-width: 3; }
+.cmp-lolli .lol-ring-a { stroke: var(--cmp-a); }
+.cmp-lolli .lol-ring-b { stroke: var(--cmp-b); }
+.cmp-lolli .lol-badge-a { fill: var(--cmp-a); }
+.cmp-lolli .lol-badge-b { fill: var(--cmp-b); }
+.cmp-lolli .lol-badge-t { fill: #fff; font: 700 11px system-ui, sans-serif; pointer-events: none; }
+.cmp-lolli .lol-name { font-size: 15px; fill: var(--cmp-ink); }
+.cmp-lolli .lol-name.is-sel { font-weight: 700; }
+.cmp-lolli .lol-val { font: 600 14px system-ui, sans-serif; fill: var(--cmp-ink); font-variant-numeric: tabular-nums; pointer-events: none; }
+.cmp-lolli .lol-row:focus-visible .lol-hit { stroke: var(--cmp-ink); stroke-width: 2; }
+
+.cmp-tip {
+  position: absolute; z-index: 5; transform: translate(-50%, -100%); pointer-events: none;
+  padding: 8px 12px; border-radius: 6px; font: 0.85rem/1.4 system-ui, sans-serif; white-space: nowrap;
+  background: var(--cmp-ink); color: var(--bg, #f4f1ea); box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}
+.cmp-tip[hidden] { display: none; }
+
+/* ---- region pickers with their statistics ---- */
+.cmp-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 4px 16px; align-items: end; max-width: 40rem; margin: 1rem 0 0; }
+.cmp-pick { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; color: var(--cmp-muted); }
+.cmp-pair select, .cmp-pair button {
+  font: inherit; font-size: 1rem; color: var(--cmp-ink); width: 100%; min-width: 0;
+  background: transparent; border: 1px solid var(--cmp-line); border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.cmp-pair button { width: auto; padding: 6px 12px; }
+.cmp-pair select:hover, .cmp-pair button:hover { border-color: var(--cmp-muted); }
+.cmp-pair select:focus-visible, .cmp-pair button:focus-visible { outline: 2px solid var(--cmp-ink); outline-offset: 2px; }
+.cmp-stat { grid-row: 2; padding-top: 6px; }
+.cmp-stat-a { grid-column: 1; }
+.cmp-stat-b { grid-column: 3; }
+.cmp-stat-num { font: 700 2.4rem/1.1 var(--font-display, system-ui, sans-serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp-stat-a .cmp-stat-num { color: var(--cmp-a); }
+.cmp-stat-b .cmp-stat-num { color: var(--cmp-b); }
+.cmp-stat-cap { margin: 0.5rem 0 1.25rem; }
+
+/* ---- line chart ---- */
+.compare-sub { margin: 0 0 4px; min-height: 1.5em; color: var(--cmp-muted); font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+.compare-sub .c-a { color: var(--cmp-a); font-weight: 600; }
+.compare-sub .c-b { color: var(--cmp-b); font-weight: 600; }
+.compare-chart { display: block; width: 100%; height: 360px; overflow: visible; touch-action: pan-y; }
+.compare-chart .cmp-axis text { fill: var(--cmp-muted); font-size: 12px; }
+.compare-chart .cmp-axis line, .compare-chart .cmp-axis path { stroke: var(--cmp-line); }
+.compare-chart .cmp-grid line { stroke: var(--cmp-line); opacity: 0.22; }
+.compare-chart .cmp-ytitle { fill: var(--cmp-muted); font-size: 12px; }
+.compare-chart .cmp-zero { stroke: var(--cmp-ink); opacity: 0.7; stroke-width: 1.5; }
+.compare-chart .cmp-roll { fill: none; stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+.compare-chart .cmp-s-a .cmp-roll { stroke: var(--cmp-a); }
+.compare-chart .cmp-s-b .cmp-roll { stroke: var(--cmp-b); }
+.compare-chart .cmp-s-a .cmp-end, .compare-chart .cmp-s-a .cmp-endlabel { fill: var(--cmp-a); }
+.compare-chart .cmp-s-b .cmp-end, .compare-chart .cmp-s-b .cmp-endlabel { fill: var(--cmp-b); }
+.compare-chart .cmp-endlabel { font: 600 13px system-ui, sans-serif; }
+.compare-chart .cmp-cursor { stroke: var(--cmp-muted); stroke-dasharray: 3 3; pointer-events: none; }
+.compare-chart .cmp-dot { stroke: #fff; stroke-width: 1.5; pointer-events: none; }
+.compare-chart .cmp-dot-a { fill: var(--cmp-a); }
+.compare-chart .cmp-dot-b { fill: var(--cmp-b); }
+.compare-chart .cmp-overlay { fill: transparent; cursor: crosshair; }
+
+.cmp-chartcap { margin: 0.5rem 0 0; font-size: 0.85rem; color: var(--cmp-muted); }
+.cmp-takeaway { margin: 0.5rem 0 0; max-width: 40rem; }
+.cmp-takeaway .cmp-take-main { display: block; font: 600 clamp(1.15rem, 1.5vw + 0.65rem, 1.45rem)/1.3 var(--font-display, system-ui, sans-serif); }
+
+
+@media (max-width: 600px) {
+  .cmp-pair { gap: 4px 8px; }
+  .cmp-pair select { font-size: 0.9rem; padding: 6px; }
+  .cmp-stat-num { font-size: 1.7rem; }
+  .compare-chart { height: 300px; }
+}
+@media (prefers-reduced-motion: reduce) { .compare * { transition: none !important; } }
+
+/* ---- fit with the page: fonts, column widths ---- */
+.compare .cmp-note, .compare .cmp-caption, .compare .cmp-chartcap, .compare .compare-sub,
+.compare .cmp-hl-lab, .compare .cmp-hl-mid, .compare .cmp-pick, .compare .cmp-pair select, .compare .cmp-pair button,
+.compare .cmp-tip, .compare .cmp-h, .compare .cmp-stat-num,
+.compare .cmp-hl-num, .compare .cmp-take-main { font-family: var(--cmp-font); }
+.compare svg text { font-family: var(--cmp-font); }
+.compare .cmp-pair select, .compare .cmp-pair button { background: transparent; }
+
+/* Prose sits in the page's centred 38rem column. Everything that belongs to a chart (headings, notes, pickers,
+   captions, takeaway) shares the chart's left edge, so each chart block reads as one aligned unit. */
+.cmp-head, .cmp-prose, .cmp-hl { max-width: var(--cmp-col); margin-inline: auto; }
+.cmp-lolli, .compare-chart, .compare-sub, .cmp-pair, .cmp-takeaway { max-width: 60rem; margin-inline: auto; }
+.cmp-lolli, .compare-chart { display: block; }
+.cmp-section > .cmp-h, .cmp-section > .cmp-note, .cmp-section > .cmp-caption, .cmp-section > .cmp-chartcap {
+  max-width: var(--cmp-col); margin-left: max(0px, calc((100% - 60rem) / 2)); margin-right: auto;
+}
+.cmp-pair { grid-template-columns: minmax(0, 20rem) auto minmax(0, 20rem); justify-content: start; }
+@media (max-width: 600px) { .cmp-pair { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); } }
+
+/* the host page gives every <section> 7rem of padding; this block already has its own spacing */
+.cmp-section { padding: 0; }
+
+/* Panels: same frame as the other graphs on the team page (uses its variables when present) */
+.compare .cmp-panel {
+  max-width: var(--graph-width, 70rem); margin: 1.5rem auto; padding: var(--graph-padding, clamp(1rem, 2.5vw, 2rem));
+  background: var(--surface, rgba(255, 255, 255, 0.30));
+  border: 1px solid var(--panel-border, color-mix(in srgb, var(--ink, #10222e) 24%, transparent));
+  border-radius: var(--graph-radius, 14px);
+}
+.compare .cmp-panel > * { max-width: none; margin-left: 0; margin-right: 0; }
+.compare .cmp-panel > .cmp-note, .compare .cmp-panel > .cmp-caption { max-width: 40rem; }
+.compare .cmp-panel > .cmp-h { margin-top: 0; }
+.compare .cmp-lolli, .compare .compare-chart, .compare .cmp-pair, .compare .compare-sub { max-width: none; margin-inline: 0; }
+
+/* the takeaway sits inside the panel, right under the chart */
+.compare .cmp-panel > .cmp-takeaway { max-width: none; margin: 1rem 0 0; }
+
+/* Team page: neutralise the placeholder frame on .viz-slot */
+#compare-viz, #sandiego-viz { display: block; border: 0; padding: 0; min-height: 0; max-width: none; text-align: left; place-items: unset; }
+
+/* narrative paragraphs use the page's body font (the host's .viz-slot sets the display font on everything inside) */
+.compare .cmp-prose, .compare .cmp-prose p { font-family: var(--font-body, Georgia, serif); }
