@@ -350,8 +350,7 @@ function setupMapHover() {
 }
 
 // ---------- time series: global mean, click-a-cell, scrub-to-year ----------
-const BASELINE = [1850, 1879];                    // anomalies are relative to this period
-const SM = { top: 24, right: 12, bottom: 22, left: 46 };
+const SM = { top: 24, right: 132, bottom: 22, left: 46 };   // right: room for the end labels
 const ANNUAL_SCALE = 500, ANNUAL_FILL = -32768;   // sst_annual.bin: int16, value / 500 = °C, -32768 = land
 let series = null;
 let annual = null;        // Int16Array (years × 97 × 180), 2°×2° cells; null until loaded
@@ -367,11 +366,6 @@ function loadAnnual() {
   }).catch((err) => console.error(err));
 }
 
-
-function anomalies(values) {
-  const base = d3.mean(values.slice(BASELINE[0] - meta.start_year, BASELINE[1] - meta.start_year + 1));
-  return values.map((v) => v - base);
-}
 
 // Fitted line over [a, b] as two endpoints, plus its slope in °C/decade.
 function fitLine(vals, a, b) {
@@ -401,21 +395,19 @@ function buildSeries() {
   const W = svg.node().clientWidth, H = svg.node().clientHeight;
   const iw = W - SM.left - SM.right, ih = H - SM.top - SM.bottom;
   const first = meta.start_year, last = meta.years[meta.years.length - 1];
-  const glob = anomalies(meta.global_mean_sst);
-  const main = selCell ? anomalies(cellValues(selCell)) : glob;
-  const ref = selCell ? glob : null;
+  const glob = meta.global_mean_sst;                       // actual temperatures, °C
+  const main = selCell ? cellValues(selCell) : glob;
 
   const x = d3.scaleLinear([first, last], [0, iw]);
-  const y = d3.scaleLinear(d3.extent([...main, ...(ref || []), 0]), [ih, 0]).nice();
+  const y = d3.scaleLinear(d3.extent([...main, ...glob]), [ih, 0]).nice();
   const g = svg.append("g").attr("transform", `translate(${SM.left},${SM.top})`);
 
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
     .call(d3.axisBottom(x).ticks(iw < 450 ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
   g.append("g").attr("class", "axis")
-    .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format("+.1~f")).tickSizeOuter(0));
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format(".1~f")).tickSizeOuter(0));
   g.append("text").attr("class", "ylabel").attr("x", -SM.left).attr("y", -SM.top + 2).attr("dy", "0.7em")
-    .text(`°C vs ${BASELINE[0]}–${BASELINE[1]}`);
-  g.append("line").attr("class", "zero").attr("x1", 0).attr("x2", iw).attr("y1", y(0)).attr("y2", y(0));
+    .text("SST (°C)");
 
   // Click or drag anywhere on the plot: the map jumps to that end year.
   const scrub = (e) => {
@@ -428,48 +420,65 @@ function buildSeries() {
 
   const now = g.append("line").attr("class", "now").attr("y1", 0).attr("y2", ih);
   const line = d3.line().x((_, k) => x(first + k)).y((v) => y(v));
-  if (ref) g.append("path").attr("class", "line-ref").attr("d", line(ref));
-  g.append("path").attr("class", "line-main").attr("d", line(main));
-  const dots = g.append("g");
-  const fitRef = ref ? g.append("line").attr("class", "fit-ref") : null;
-  const fit = g.append("line").attr("class", "fit");
 
-  // Legend key, right-aligned above the plot.
-  const key = g.append("g").attr("class", "key").attr("transform", `translate(${iw},${-SM.top + 8})`);
-  const items = [[selCell ? "this cell" : "global mean", "line-main"],
-    ...(ref ? [["global mean", "line-ref"]] : []), ["trend 1850 to end year", "fit"]];
+  // Color = which series; thin line = yearly data, thick line = its trend (dashed for global).
+  // Global is appended last so the lighter orange stays on top of the cell line.
+  const lines = [
+    ...(selCell ? [{ key: "cell", label: "this cell", legend: ["this cell", "this cell trend"], vals: main }] : []),
+    { key: "glob", label: "global", legend: ["global mean", "global trend"], vals: glob },
+  ];
+  lines.forEach((s) => {
+    g.append("path").attr("class", `data s-${s.key}`).attr("d", line(s.vals));
+    s.trend = g.append("line").attr("class", `trend s-${s.key}`);
+  });
+  // End labels go in their own layer so neither trend line covers them.
+  lines.forEach((s) => {
+    s.text = g.append("text").attr("class", `end-label s-${s.key}`).attr("dy", "0.32em");
+  });
+
+  // Legend, right-aligned above the plot: every data and trend line in its real style.
+  const key = g.append("g").attr("class", "key").attr("transform", `translate(${iw + SM.right},${-SM.top + 8})`);
+  const items = lines.flatMap((s) => [[s.legend[0], `data s-${s.key}`], [s.legend[1], `trend s-${s.key}`]]);
   let kx = 0;
   items.reverse().forEach(([label, cls]) => {
     const t = key.append("text").attr("x", kx).attr("dy", "0.32em").attr("text-anchor", "end").text(label);
     kx -= t.node().getComputedTextLength() + 6;
-    key.append("line").attr("class", cls).attr("x1", kx - 16).attr("x2", kx);
-    kx -= 30;
+    key.append("line").attr("class", cls).attr("x1", kx - 24).attr("x2", kx);
+    kx -= 24 + 14;
   });
 
-  series = { x, y, now, dots, fit, fitRef, main, ref };
+  series = { x, y, now, lines };
 }
 
-// Dynamic parts: end-year marker, dots, fitted line(s), subtitle. Runs on every render.
+// Dynamic parts: end-year marker, trend lines, their end labels, subtitle. Runs on every render.
 function updateSeries() {
   if (!series) buildSeries();
   if (!series) return;
-  const { x, y, now, dots, fit, fitRef, main, ref } = series;
+  const { x, y, now, lines } = series;
   const a = meta.start_year, b = meta.years[state.k];
+  const fmt = d3.format("+.3f");
   now.attr("x1", x(b)).attr("x2", x(b));
 
-  const upto = main.map((v, k) => [a + k, v]).filter(([yr]) => yr <= b);
-  dots.selectAll("circle").data(upto).join("circle").attr("class", "dot")
-    .attr("r", 1.5).attr("cx", (d) => x(d[0])).attr("cy", (d) => y(d[1]));
+  const ends = lines.map((s) => {
+    const f = fitLine(s.vals, a, b);
+    s.trend.attr("x1", x(f.x1)).attr("y1", y(f.y1)).attr("x2", x(f.x2)).attr("y2", y(f.y2));
+    return { s, f, ly: y(f.y2) };
+  });
 
-  const f = fitLine(main, a, b);
-  fit.attr("x1", x(f.x1)).attr("y1", y(f.y1)).attr("x2", x(f.x2)).attr("y2", y(f.y2));
-  let sub = `Trend ${a}–${b}: ${d3.format("+.3f")(f.rate)} °C/decade`;
-  if (ref) {
-    const r = fitLine(ref, a, b);
-    fitRef.attr("x1", x(r.x1)).attr("y1", y(r.y1)).attr("x2", x(r.x2)).attr("y2", y(r.y2));
-    sub += ` · global mean ${d3.format("+.3f")(r.rate)} °C/decade`;
+  // Two labels closer than one line of text: push them apart around their midpoint.
+  const GAP = 13;
+  if (ends.length === 2 && Math.abs(ends[1].ly - ends[0].ly) < GAP) {
+    const mid = (ends[0].ly + ends[1].ly) / 2, dir = ends[1].ly >= ends[0].ly ? 1 : -1;
+    ends[0].ly = mid - (dir * GAP) / 2;
+    ends[1].ly = mid + (dir * GAP) / 2;
   }
-  document.getElementById("series-sub").textContent = sub;
+  ends.forEach(({ s, f, ly }) =>
+    s.text.attr("x", x(b) + 6).attr("y", ly).text(`${s.label} ${fmt(f.rate)} °C/dec`));
+
+  document.getElementById("series-sub").textContent = `Trend ${a}–${b}: ` +
+    (ends.length === 2
+      ? `this cell ${fmt(ends[0].f.rate)} °C/decade · global mean ${fmt(ends[1].f.rate)} °C/decade`
+      : `${fmt(ends[0].f.rate)} °C/decade`);
 }
 
 // ---------- click a map cell ----------

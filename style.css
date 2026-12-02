@@ -11,6 +11,8 @@
   --div-pos-1: #e34948;
   --div-pos-2: #8c1b1f;
   --accent: #2a78d6;
+  --series-cell: #1f4e79;
+  --series-glob: #e08214;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
@@ -26,6 +28,8 @@
     --div-pos-1: #e66767;
     --div-pos-2: #f6b3ad;
     --accent: #3987e5;
+    --series-cell: #7fb2e5;
+    --series-glob: #e08214;
   }
 }
 :root[data-theme="dark"] {
@@ -41,6 +45,8 @@
   --div-pos-1: #e66767;
   --div-pos-2: #f6b3ad;
   --accent: #3987e5;
+  --series-cell: #7fb2e5;
+  --series-glob: #e08214;
 }
 
 /* ---------- base ---------- */
@@ -213,12 +219,19 @@ input:focus-visible, button:focus-visible {
 #series path, #series line, #series circle, #series text { pointer-events: none; }
 #series .bg { fill: transparent; cursor: ew-resize; }
 #series .now { stroke: var(--text-muted); stroke-dasharray: 3 3; }
-#series .line-main { fill: none; stroke: var(--text-secondary); stroke-width: 1.25; }
-#series .line-ref { fill: none; stroke: var(--text-muted); stroke-width: 1.25; opacity: 0.6; }
-#series .dot { fill: var(--text-secondary); }
-#series .fit { stroke: var(--text-primary); stroke-width: 2.5; stroke-linecap: round; }
-#series .fit-ref { stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 4 3; }
-#series .zero { stroke: var(--grid); }
+/* color = which series; thin = yearly data, thick = trend (global trend dashed) */
+#series .s-cell { stroke: var(--series-cell); }
+#series .s-glob { stroke: var(--series-glob); }
+#series .data { fill: none; stroke-width: 1.5; stroke-linejoin: round; }
+#series .data.s-glob { opacity: 0.8; }
+#series .trend { stroke-width: 2.5; stroke-linecap: round; }
+#series .trend.s-glob { stroke-dasharray: 6 4; stroke-linecap: butt; }
+#series .end-label {
+  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+  paint-order: stroke; stroke: var(--surface-1); stroke-width: 3px; stroke-linejoin: round;
+}
+#series .end-label.s-cell { fill: var(--series-cell); }
+#series .end-label.s-glob { fill: var(--series-glob); }
 #series .key text, #series .ylabel { fill: var(--text-muted); font-size: 11px; }
 #map-axes .marker { fill: none; stroke: var(--text-primary); stroke-width: 2; }
 #map-axes .marker-halo { fill: none; stroke: var(--surface-1); stroke-width: 4; }
