@@ -304,3 +304,9 @@ if (climateContainer) {
 // Teammate modules
 // Add other imports at the top and initialize them here.
 // --------------------------------------------------
+
+// Scroll-drawn global-mean SST line
+import { initGlobalLine } from "./global-line.js";
+d3.json("data/sst_meta.json")
+  .then(meta => initGlobalLine(document.querySelector("#global-viz"), meta))
+  .catch(err => console.warn("Global line chart not loaded:", err));

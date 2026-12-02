@@ -1,20 +1,22 @@
+/* El Niño / precipitation panels and global SST line chart.
+   Shared colors, fonts, and panel framing come from base.css. */
 
-/* Main container */
 .cp {
-  padding: 0 0.25rem;
+  width: 100%;
+  padding: 0;
   background: transparent;
+  color: var(--ink);
+  font-family: var(--font-display);
 }
 
-/* Readout */
 .cp-readout {
-  font: 500 1rem var(--font-display);
+  font: 500 0.95rem/1.5 var(--font-display);
   min-height: 1.7em;
   margin: 0.5rem 0 0.75rem;
   color: var(--ink);
   text-align: center;
 }
 
-/* SVG sizing */
 .cp svg {
   display: block;
   width: 100%;
@@ -23,58 +25,52 @@
   background: transparent;
 }
 
-/* General SVG text */
 .cp text {
-  font: 12px var(--font-display);
+  font: var(--graph-label-size) var(--font-display);
   fill: var(--muted);
 }
 
-/* Chart headings */
 .cp .cp-title {
   fill: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 13px;
 }
 
-/* Large outer chart box */
+/* Scatterplot uses the same outer panel appearance as the other graphs. */
 .cp .cp-chart-box {
   position: relative;
-  background: rgba(255, 238, 225, 0.3);
-  border: 1.2px solid rgba(0, 0, 0, 0.8);
-  border-radius: 20px;
   width: 100%;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 3.5rem 2.5rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
 
-/* Centered title */
 .cp .cp-chart-title {
-  font: 700 1.35rem var(--font-display);
+  font: 700 var(--graph-title-size)/1.2 var(--font-display);
   color: var(--ink);
   text-align: center;
   margin: 0 0 0.35rem;
   padding: 0;
 }
 
-/* Centered subtitle */
 .cp .cp-chart-box .cp-sub {
   text-align: center;
   margin: 0 0 0.5rem;
   padding: 0;
-  font-size: 1rem;
+  font: 0.95rem/1.5 var(--font-display);
   color: var(--muted);
 }
 
-/* Small white box behind the SVG */
 .cp .cp-plot-bg {
-  fill: rgba(255, 255, 255, 0.8);
-  stroke: rgb(0, 0, 0);
-  stroke-width: 1.2;
+  fill: var(--surface-solid);
+  stroke: var(--panel-border);
+  stroke-width: 1;
 }
 
-/* SVG inside the large outer box */
 .cp .cp-chart-box svg {
   display: block;
   width: 100%;
@@ -84,11 +80,8 @@
   background: transparent;
 }
 
-/* Scatterplot axes */
 .cp .cp-x-axis,
-.cp .cp-y-axis {
-  font-family: var(--font-display);
-}
+.cp .cp-y-axis { font-family: var(--font-display); }
 
 .cp .cp-x-axis .domain,
 .cp .cp-y-axis .domain {
@@ -103,17 +96,15 @@
 }
 
 .cp .cp-axis-tick text {
-  font: 12px var(--font-display);
+  font: var(--graph-label-size) var(--font-display);
   fill: var(--muted);
 }
 
 .cp .cp-axis-label {
-  font: 14px var(--font-display);
+  font: 13px var(--font-display);
   fill: var(--muted);
-  margin: 1em;
 }
 
-/* Regression line and points */
 .cp .cp-fit {
   fill: none;
   stroke: var(--ink);
@@ -127,7 +118,7 @@
 }
 
 .cp .cp-point:hover {
-  stroke: rgba(255, 255, 255, 0.9);
+  stroke: rgba(255,255,255,0.9);
   stroke-width: 1.5;
 }
 
@@ -142,33 +133,27 @@
   stroke-width: 2.5;
 }
 
-/* Interactive tooltip */
 .cp .cp-tooltip {
   position: absolute;
   z-index: 20;
   pointer-events: none;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(242, 168, 119, 0.9);
-  border-radius: 15 px;
+  background: var(--surface-solid);
+  border: 1px solid var(--panel-border);
+  border-radius: 8px;
   padding: 0.65rem 0.85rem;
-  font-family: var(--font-display);
-  font-size: 0.85rem;
-  line-height: 1.55;
+  font: 0.85rem/1.5 var(--font-display);
   color: var(--ink);
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 3px 10px rgba(0,0,0,0.12);
   white-space: nowrap;
 }
 
-/* Source note */
 .cp .note {
-  font-family: var(--font-display);
-  font-size: 0.9rem;
+  font: 0.85rem/1.5 var(--font-display);
   color: var(--muted);
   margin: 1rem 0 0;
   text-align: center;
 }
 
-/* Other climate panel styles retained */
 .cp .cp-ref {
   stroke: var(--line);
   stroke-dasharray: 3 3;
@@ -194,18 +179,9 @@
   opacity: 0.7;
 }
 
-.cp .cp-pos {
-  fill: var(--hot);
-}
-
-.cp .cp-neg {
-  fill: var(--cold);
-}
-
-.cp .cp-rain {
-  fill: var(--cold);
-  opacity: 0.45;
-}
+.cp .cp-pos { fill: var(--hot); }
+.cp .cp-neg { fill: var(--cold); }
+.cp .cp-rain { fill: var(--cold); opacity: 0.45; }
 
 .cp .cp-decade {
   fill: none;
@@ -225,22 +201,64 @@
   cursor: crosshair;
 }
 
-/* Responsive adjustments */
+/* Global SST line chart */
+.gl {
+  width: 100%;
+  height: 100%;
+  min-height: 300px;
+  padding: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+.gl svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.gl text {
+  font: var(--graph-label-size) var(--font-display);
+  fill: var(--muted);
+}
+
+.gl .domain,
+.gl .tick line { stroke: var(--line); }
+
+.gl .gl-line {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 2.4;
+}
+
+.gl .gl-band { fill: var(--cold); }
+
+.gl .gl-base {
+  stroke: var(--ink);
+  stroke-dasharray: 4 4;
+  opacity: 0.45;
+}
+
+.gl .gl-dot {
+  fill: var(--hot);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.gl .gl-read {
+  fill: var(--ink);
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.gl .gl-bandlabel {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
 @media (max-width: 600px) {
-  .cp .cp-chart-box {
-    padding: 2rem 0.75rem;
-  }
-
-  .cp .cp-chart-title {
-    font-size: 1.15rem;
-  }
-
-  .cp .cp-chart-box .cp-sub {
-    font-size: 0.9rem;
-  }
-
-  .cp .cp-tooltip {
-    font-size: 0.75rem;
-    padding: 0.45rem 0.6rem;
-  }
+  .cp .cp-chart-title { font-size: 1.1rem; }
+  .cp .cp-chart-box .cp-sub { font-size: 0.85rem; }
+  .cp .cp-tooltip { font-size: 0.75rem; padding: 0.45rem 0.6rem; }
 }
