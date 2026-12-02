@@ -1,0 +1,246 @@
+
+/* Main container */
+.cp {
+  padding: 0 0.25rem;
+  background: transparent;
+}
+
+/* Readout */
+.cp-readout {
+  font: 500 1rem var(--font-display);
+  min-height: 1.7em;
+  margin: 0.5rem 0 0.75rem;
+  color: var(--ink);
+  text-align: center;
+}
+
+/* SVG sizing */
+.cp svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+/* General SVG text */
+.cp text {
+  font: 12px var(--font-display);
+  fill: var(--muted);
+}
+
+/* Chart headings */
+.cp .cp-title {
+  fill: var(--ink);
+  font-weight: 500;
+  font-size: 13px;
+}
+
+/* Large outer chart box */
+.cp .cp-chart-box {
+  position: relative;
+  background: rgba(255, 238, 225, 0.3);
+  border: 1.2px solid rgba(0, 0, 0, 0.8);
+  border-radius: 8px;
+  width: 100%;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 3.5rem 2.5rem;
+  box-sizing: border-box;
+}
+
+/* Centered title */
+.cp .cp-chart-title {
+  font: 700 1.35rem var(--font-display);
+  color: var(--ink);
+  text-align: center;
+  margin: 0 0 0.35rem;
+  padding: 0;
+}
+
+/* Centered subtitle */
+.cp .cp-chart-box .cp-sub {
+  text-align: center;
+  margin: 0 0 0.5rem;
+  padding: 0;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+/* Small white box behind the SVG */
+.cp .cp-plot-bg {
+  fill: rgba(255, 255, 255, 0.8);
+  stroke: rgb(0, 0, 0);
+  stroke-width: 1.2;
+}
+
+/* SVG inside the large outer box */
+.cp .cp-chart-box svg {
+  display: block;
+  width: 100%;
+  max-width: 750px;
+  height: auto;
+  margin: 0 auto;
+  background: transparent;
+}
+
+/* Scatterplot axes */
+.cp .cp-x-axis,
+.cp .cp-y-axis {
+  font-family: var(--font-display);
+}
+
+.cp .cp-x-axis .domain,
+.cp .cp-y-axis .domain {
+  stroke: var(--line);
+  stroke-width: 1;
+  fill: none;
+}
+
+.cp .cp-axis-tick line {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.cp .cp-axis-tick text {
+  font: 12px var(--font-display);
+  fill: var(--muted);
+}
+
+.cp .cp-axis-label {
+  font: 14px var(--font-display);
+  fill: var(--muted);
+  margin: 1em;
+}
+
+/* Regression line and points */
+.cp .cp-fit {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  opacity: 0.8;
+}
+
+.cp .cp-point {
+  stroke: none;
+  transition: opacity 0.15s ease;
+}
+
+.cp .cp-point:hover {
+  stroke: rgba(255, 255, 255, 0.9);
+  stroke-width: 1.5;
+}
+
+.cp .cp-point.is-selected {
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.cp .cp-point:focus-visible {
+  outline: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+/* Interactive tooltip */
+.cp .cp-tooltip {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid rgba(242, 168, 119, 0.9);
+  border-radius: 7px;
+  padding: 0.65rem 0.85rem;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: var(--ink);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  white-space: nowrap;
+}
+
+/* Source note */
+.cp .note {
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin: 1rem 0 0;
+  text-align: center;
+}
+
+/* Other climate panel styles retained */
+.cp .cp-ref {
+  stroke: var(--line);
+  stroke-dasharray: 3 3;
+}
+
+.cp .cp-air {
+  fill: none;
+  stroke: var(--hot);
+  stroke-width: 1.8;
+}
+
+.cp .cp-sea {
+  fill: none;
+  stroke: var(--cold);
+  stroke-width: 1.8;
+}
+
+.cp .cp-trend {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+  opacity: 0.7;
+}
+
+.cp .cp-pos {
+  fill: var(--hot);
+}
+
+.cp .cp-neg {
+  fill: var(--cold);
+}
+
+.cp .cp-rain {
+  fill: var(--cold);
+  opacity: 0.45;
+}
+
+.cp .cp-decade {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+
+.cp .cp-cursor {
+  stroke: var(--ink);
+  stroke-width: 1;
+  pointer-events: none;
+}
+
+.cp .cp-overlay {
+  fill: transparent;
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+  .cp .cp-chart-box {
+    padding: 2rem 0.75rem;
+  }
+
+  .cp .cp-chart-title {
+    font-size: 1.15rem;
+  }
+
+  .cp .cp-chart-box .cp-sub {
+    font-size: 0.9rem;
+  }
+
+  .cp .cp-tooltip {
+    font-size: 0.75rem;
+    padding: 0.45rem 0.6rem;
+  }
+}

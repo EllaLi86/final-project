@@ -1,0 +1,151 @@
+/* Shared look. Teammates: use these variables in your graphs. */
+:root{
+  --bg:#d5e8f2; --ink:#10222e;            /* both are rewritten by main.js as you scroll */
+  --muted:color-mix(in srgb,var(--ink) 72%,transparent);
+  --line:color-mix(in srgb,var(--ink) 22%,transparent);
+  --cold:#2b6a99; --hot:#c8321f;           /* use for chart color scales */
+  --font-display:"Bricolage Grotesque",system-ui,sans-serif;
+  --font-body:"Source Serif 4",Georgia,serif;
+  --col:38rem; --wide:70rem;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:1.2rem/1.65 var(--font-body)}
+section{padding:7rem 1.25rem}
+h1,h2{font-family:var(--font-display);line-height:1.05;letter-spacing:-.02em;margin:0 0 1rem}
+h1{font-size:clamp(2.4rem,6vw,4.8rem);font-weight:700;max-width:20ch}
+h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:700}
+p{margin:0 0 1.1rem}
+.beat{max-width:var(--col);margin:0 auto 3rem}
+.note,.byline{font-family:var(--font-display);font-size:.9rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* Big-number callout */
+.bignum{font:700 clamp(5rem,16vw,11rem)/.9 var(--font-display);letter-spacing:-.04em;margin:1.5rem 0 .5rem}
+.bignum-cap{font-size:1.5rem;line-height:1.35}
+
+/* Hero */
+.hero{min-height:100svh;padding:0;display:flex;flex-direction:column;justify-content:center}
+.hero-text{padding:0 1.25rem;max-width:var(--wide);width:100%;margin:0 auto}
+.dek{font-size:1.35rem;max-width:30rem;color:var(--muted)}
+/* Slim stripes rule under the title. To remove it, delete the #stripes div in index.html. */
+.stripes{display:flex;height:100px;width:calc(100% - 2.5rem);max-width:calc(var(--wide) - 2.5rem);margin:2.5rem auto 0;border-radius:7px;overflow:hidden}
+.stripes i{flex:1;transform-origin:bottom;animation:rise .6s cubic-bezier(.2,.7,.2,1) backwards;animation-delay:calc(var(--i)*7ms + .3s)}
+@keyframes rise{from{opacity:0}}
+
+/* Graph slots: replace the placeholder span with your graph */
+.viz-slot{max-width:var(--wide);margin:0 auto;min-height:70vh;display:grid;place-items:center;
+  border:2px dashed var(--line);border-radius:6px;font-family:var(--font-display);color:var(--muted);text-align:center;padding:1rem}
+.viz-slot:not(:has(span)){border:0;display:block;padding:0}
+
+/* Sticky graph + scrolling text (fires "scrolly:progress" and "step-change" events) */
+.scrolly{position:relative}
+.scrolly-viz{position:sticky;top:0;height:100svh;display:grid;align-items:center;padding:1.25rem;z-index:0}
+.scrolly-viz .viz-slot{width:100%;min-height:0;height:80svh}
+.scrolly-steps{position:relative;z-index:1;margin-top:-40svh}
+.step{min-height:90svh;display:flex;align-items:center;padding:0 1.25rem}
+.step p{max-width:24rem;background:var(--bg);padding:1.1rem 1.3rem;border-radius:4px;border:1px solid var(--line);
+  opacity:.55;transition:opacity .3s;margin:0}
+.step.is-active p{opacity:1}
+
+/* Thermometer rail (desktop) and top bar (mobile) */
+/* .rail{position:fixed;right:1.4rem;top:50%;height:60vh;width:8px;transform:translateY(-50%);z-index:10;display:none}
+.rail-track{position:relative;height:100%;width:8px;border-radius:4px;overflow:hidden;
+  background:linear-gradient(to bottom,var(--cold),#f1ede2 50%,var(--hot))}
+.rail-cover{position:absolute;inset:auto 0 0 0;height:100%;background:var(--bg);opacity:.92}
+.tick{position:absolute;right:-6px;width:20px;height:20px;transform:translateY(-50%);display:block}
+.tick::before{content:"";position:absolute;right:6px;top:50%;width:8px;height:2px;margin-top:-1px;background:var(--ink);opacity:.5}
+.tick span{position:absolute;right:26px;top:50%;transform:translateY(-50%);white-space:nowrap;font:500 .8rem var(--font-display);
+  background:var(--bg);padding:.1rem .45rem;border-radius:3px;opacity:0;transition:opacity .2s;pointer-events:none}
+.tick:hover span,.tick:focus-visible span,.tick.is-active span{opacity:1}
+.tick.is-active::before{opacity:1;width:12px}
+.topbar{position:fixed;inset:0 0 auto 0;height:5px;z-index:10;background:var(--line)}
+.topbar i{display:block;height:100%;width:0;background:linear-gradient(to right,var(--cold),#f1ede2,var(--hot))}
+@media (min-width:900px){.rail{display:block}.topbar{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stripes i{animation:none}.step p{transition:none}} */
+
+
+/* Thermometer rail (desktop) and top bar (mobile) */
+.rail{position:fixed;right:1.4rem;top:50%;height:60vh;width:8px;transform:translateY(-50%);z-index:10;display:none}
+.rail-track{position:relative;height:100%;width:8px;border-radius:4px;overflow:hidden;
+  background:linear-gradient(to bottom,var(--cold),#f1ede2 50%,var(--hot))}
+.rail-cover{position:absolute;inset:auto 0 0 0;height:100%;background:var(--bg);opacity:.92}
+
+.topbar{position:fixed;inset:0 0 auto 0;height:5px;z-index:10;background:var(--line)}
+.topbar i{display:block;height:100%;width:0;background:linear-gradient(to right,var(--cold),#f1ede2,var(--hot))}
+@media (min-width:900px){.rail{display:block}.topbar{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.stripes i{animation:none}.step p{transition:none}}
+
+/* Prevent global thermometer styles from affecting D3 axes */
+.cp svg .tick {
+  position: static;
+  display: block;
+  width: auto;
+  height: auto;
+  right: auto;
+  transform: none;
+}
+
+.cp svg .tick::before,
+.cp svg .tick::after {
+  content: none;
+}
+
+.cp svg .tick text {
+  position: static;
+  transform: none;
+  background: none;
+  padding: 0;
+  opacity: 1;
+  font: 12px var(--font-display);
+  fill: var(--muted);
+  white-space: normal;
+  pointer-events: none;
+}
+
+.rail .tick {
+  position: absolute;
+  right: -6px;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  display: block;
+}
+
+.rail .tick::before {
+  content: "";
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  width: 8px;
+  height: 2px;
+  margin-top: -1px;
+  background: var(--ink);
+  opacity: .5;
+}
+
+.rail .tick span {
+  position: absolute;
+  right: 26px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+  font: 500 .8rem var(--font-display);
+  background: var(--bg);
+  padding: .1rem .45rem;
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity .2s;
+  pointer-events: none;
+}
+
+.rail .tick:hover span,
+.rail .tick:focus-visible span,
+.rail .tick.is-active span {
+  opacity: 1;
+}
+
+.rail .tick.is-active::before {
+  opacity: 1;
+  width: 12px;
+}
