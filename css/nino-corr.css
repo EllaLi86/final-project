@@ -44,3 +44,11 @@
 #nino-corr-viz .nc-lab {
   font-weight: 600;
 }
+
+/* Center the El Niño graph panel */
+#nino-corr-viz {
+  width: 100%;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  box-sizing: border-box;
+}
