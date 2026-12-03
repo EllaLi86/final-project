@@ -76,10 +76,14 @@ const TEMPLATE = `
       <p class="cmp-caption cmp-lolli-cap"></p>
     </section>
 
-    <p class="cmp-prose cmp-bridge">Although some regions have warmed more than others, these overall changes do not tell us when the differences began to emerge. Comparing historical sea surface temperature trends allows us to explore how these patterns have evolved over time.</p>
+    <div class="cmp-prose cmp-bridge">
+      <p>Comparing these two periods tells us how much each region has warmed, but what happened in the years in between?</p>
+      <p>To explore this, we use each region's 1850–1879 average as a reference point. Values above zero indicate warmer temperatures than the historical average, while values below zero indicate cooler temperatures. This allows us to compare temperature changes across regions regardless of their naturally different temperatures.</p>
+    </div>
 
     <section class="cmp-section cmp-panel">
       <h3 class="cmp-h">Two regions, side by side</h3>
+      <h4 class="cmp-sub">Overall Warming</h4>
       <div class="cmp-pair">
         <label class="cmp-pick cmp-pick-a"><span><i class="swatch swatch-a"></i>Region A</span><select class="cmp-a"></select></label>
         <button type="button" class="cmp-swap" aria-label="Swap regions A and B">⇄</button>
@@ -87,15 +91,19 @@ const TEMPLATE = `
         <div class="cmp-stat cmp-stat-a"></div>
         <div class="cmp-stat cmp-stat-b"></div>
       </div>
-      <p class="cmp-caption cmp-stat-cap">Change in average sea surface temperature between 1850–1879 and 2005–2014.</p>
+      <p class="cmp-caption cmp-stat-cap">2005–2014 average compared with the 1850–1879 average.</p>
+      <h4 class="cmp-sub cmp-sub-trend">Temperature Trends Over Time (1850–2014)</h4>
       <p class="compare-sub"></p>
       <svg class="compare-chart" role="img" aria-label="Annual and 10-year rolling average sea-surface temperature anomaly of two ocean regions, 1850 to 2014"></svg>
-      <p class="cmp-chartcap">10-year rolling averages, relative to the 1850–1879 average.</p>
+      <p class="cmp-chartcap">10-year rolling averages of temperature anomalies.</p>
       <p class="cmp-takeaway"><span class="cmp-take-main"></span></p>
       <p class="cmp-caption">Source: MIROC6 historical climate simulation, 1850–2014.</p>
     </section>
 
-    <p class="cmp-prose cmp-outro">We've seen how sea surface temperatures have changed across different ocean regions, but how do these changes compare with temperatures over nearby land? Let's take a closer look at San Diego, where the Pacific Ocean plays an important role in shaping the local climate.</p>
+    <div class="cmp-prose cmp-outro">
+      <p>Among these regions, the tropical Pacific is particularly important because variations in its sea surface temperatures, such as those associated with El Niño, can influence weather patterns in Southern California.</p>
+      <p>To explore the relationship between ocean and land temperatures on a more local scale, let's take a closer look at San Diego.</p>
+    </div>
     <div class="cmp-tip" hidden></div>
   </div>`;
 
@@ -136,13 +144,14 @@ export async function initCompare(container, { base = "data/", a = "tropical-pac
     times = ratio >= 1.5 && n <= 10 ? (near ? `nearly ${WORDS[n]} times` : `about ${WORDS[n]} times`) : `${ratio.toFixed(1)} times`;
   }
   $(".cmp-intro").innerHTML = ratio ? `
-    <p>Between 1850–1879 and 2005–2014, the global average sea surface temperature increased by ${worldWarm.toFixed(2)}°C in our climate model. However, the amount of warming varied considerably across ocean regions.</p>
+    <p>To measure long-term warming, we compare average sea surface temperatures from 1850–1879 (our historical baseline) and 2005–2014 (the last decade in our dataset). Using averages helps reduce the influence of short-term temperature fluctuations.</p>
+    <p>In our climate model, the global average sea surface temperature increased by <b>${worldWarm.toFixed(2)}°C</b>, but warming was not evenly distributed across regions.</p>
     <div class="cmp-hl">
       <div class="cmp-hl-item"><span class="cmp-hl-num cmp-hl-hot">${fmt2(top.warm)} °C</span><span class="cmp-hl-lab">${top.name}</span></div>
       <span class="cmp-hl-mid">vs.</span>
       <div class="cmp-hl-item"><span class="cmp-hl-num cmp-hl-cool">${fmt2(bottom.warm)} °C</span><span class="cmp-hl-lab">${bottom.name}</span></div>
     </div>
-    <p>Understanding these regional differences is particularly important in the tropical Pacific, where variations in sea surface temperatures are associated with climate patterns such as El Niño.</p>`
+    <p>${The(top)} warmed <b>${times} as much</b> as ${the(bottom)}. Explore the eight regions below to see how their warming compares.</p>`
     : `<p>On average, this model's ocean warmed by ${fmt2(worldWarm)} °C. ${The(top)} warmed ${fmt2(top.warm)} °C, ${the(bottom)} only ${fmt2(bottom.warm)} °C. Here is how all eight compare.</p>`;
   $(".cmp-lolli-cap").textContent = regions.every((r) => r.warm > 0)
     ? "All eight regions experienced warming, but some warmed more than the global average."
@@ -157,7 +166,7 @@ export async function initCompare(container, { base = "data/", a = "tropical-pac
     next: "a",                                                     // which slot the next click on the dot plot replaces
   };
   selA.value = state.a; selB.value = state.b;
-  const READOUT = "Hover over the chart to explore temperature changes over time";
+  const READOUT = "Hover over the chart to explore temperature changes over time.";
   const sub = $(".compare-sub"), svg = d3.select($(".compare-chart"));
   const tip = $(".cmp-tip");
 
@@ -246,11 +255,12 @@ export async function initCompare(container, { base = "data/", a = "tropical-pac
   // ======================= takeaway (difference in total warming, °C) =======================
   function drawTakeaway() {
     const A = regions[state.a], B = regions[state.b];
-    const hi = A.warm >= B.warm ? A : B, lo = hi === A ? B : A, d = hi.warm - lo.warm;
+    const shown = (r) => Math.round(r.warm * 100) / 100;        // the value displayed above the chart
+    const hi = shown(A) >= shown(B) ? A : B, lo = hi === A ? B : A, d = Math.round((shown(hi) - shown(lo)) * 100) / 100;
     const deg = (v) => `${Math.abs(v).toFixed(2)}°C`;
     let main;
     if (state.a === state.b) main = "Pick two different regions to compare.";
-    else if (d < 0.005) main = `${The(A)} and ${the(B)} experienced about the same change in sea surface temperature.`;
+    else if (d === 0) main = `${The(A)} and ${the(B)} experienced about the same change in sea surface temperature.`;
     else if (hi.warm > 0 && lo.warm < 0) main = `${The(hi)} warmed by ${deg(hi.warm)}, while ${the(lo)} cooled by ${deg(lo.warm)}.`;
     else if (hi.warm <= 0) main = `${The(lo)} cooled ${deg(d)} more than ${the(hi)}.`;
     else main = `${The(hi)} warmed ${deg(d)} more than ${the(lo)}.`;
@@ -282,7 +292,7 @@ export async function initCompare(container, { base = "data/", a = "tropical-pac
       .call(d3.axisBottom(x).ticks(iw < 450 ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
     g.append("g").attr("class", "cmp-axis").call(d3.axisLeft(y).ticks(5).tickFormat(d3.format("+.1f")).tickSize(0).tickPadding(8))
       .call((s) => s.select(".domain").remove());
-    g.append("text").attr("class", "cmp-ytitle").attr("x", -M.left + 2).attr("y", -10).text("Temperature change from 1850–1879 average (°C)");
+    g.append("text").attr("class", "cmp-ytitle").attr("x", -M.left + 2).attr("y", -10).text("Temperature difference from historical average (°C)");
     g.append("line").attr("class", "cmp-zero").attr("x1", 0).attr("x2", iw).attr("y1", y(0)).attr("y2", y(0));
 
     const parts = {};
@@ -306,8 +316,8 @@ export async function initCompare(container, { base = "data/", a = "tropical-pac
       cursor.attr("x1", cx).attr("x2", cx).style("display", null);
       const put = (dot, r) => { const v = r.roll[k]; if (v == null) dot.style("display", "none"); else dot.attr("cx", cx).attr("cy", y(v)).style("display", null); };
       put(dots.a, A); put(dots.b, B);
-      const part = (r, c) => `<span class="c-${c}">${r.name} ${fmt2(r.anomalies[k])} °C${r.roll[k] == null ? "" : ` (10-yr avg ${fmt2(r.roll[k])})`}</span>`;
-      sub.innerHTML = `<b>${years[k]}</b> · ${part(A, "a")} · ${part(B, "b")}`;
+      const part = (r, c) => `<span class="c-${c}">${r.name} ${r.roll[k] == null ? "–" : `${fmt2(r.roll[k])} °C`}</span>`;
+      sub.innerHTML = `<b>${years[k]}</b> · 10-year average: ${part(A, "a")} · ${part(B, "b")}`;
     };
     const hide = () => { cursor.style("display", "none"); dots.a.style("display", "none"); dots.b.style("display", "none"); sub.textContent = READOUT; };
     g.append("rect").attr("class", "cmp-overlay").attr("width", iw).attr("height", ih)

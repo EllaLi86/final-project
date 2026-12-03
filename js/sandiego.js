@@ -65,29 +65,32 @@ const TEMPLATE = `
   <div class="sd">
     <header class="sd-head">
       <h2 class="sd-title">Zooming in on San Diego</h2>
-      <p class="sd-deck">Comparing land and sea surface temperatures</p>
+      <p class="sd-deck">Comparing temperature changes on land and at sea</p>
     </header>
     <div class="sd-prose sd-intro"></div>
 
     <section class="sd-block">
      <div class="sd-panel">
+      <h3 class="sd-h">Temperature Changes Near San Diego</h3>
+      <h4 class="sd-sub">Overall Warming</h4>
       <div class="sd-stats">
         <div class="sd-stat sd-stat-land"></div>
         <div class="sd-stat sd-stat-sea"></div>
       </div>
-      <p class="sd-note">Change between the 1850–1879 and 2005–2014 averages.</p>
+      <p class="sd-note">2005–2014 average compared with the 1850–1879 average.</p>
+      <h4 class="sd-sub sd-sub-trend">Historical Temperature Trends (1850–2014)</h4>
       <p class="sd-readout"></p>
       <svg class="sd-chart" role="img" aria-label="10-year rolling average temperature anomaly of near-surface air temperature over land and sea surface temperature near San Diego, 1850 to 2014"></svg>
-      <p class="sd-chartcap">10-year rolling averages, relative to the 1850–1879 average.</p>
+      <p class="sd-chartcap">10-year rolling averages of temperature anomalies.</p>
       <p class="sd-source">Source: MIROC6 historical climate simulation, 1850–2014, using the nearest model grid cells to San Diego.</p>
      </div>
       <div class="sd-takeaway sd-prose">
         <h3 class="sd-take-h">Similar temperature patterns on land and at sea</h3>
-        <p class="sd-take-p">Although land near San Diego experienced slightly more overall warming, both near-surface air temperatures and sea surface temperatures followed similar historical patterns in our climate model. This provides a starting point for exploring the broader relationship between ocean conditions and local climate.</p>
+        <p class="sd-take-p">Although air temperatures over land increased slightly more, both air temperatures over land and nearby sea surface temperatures followed similar patterns of warming and cooling throughout the historical simulation.</p>
       </div>
     </section>
 
-    <p class="sd-prose sd-outro">The relationship between the ocean and San Diego's climate extends beyond temperature. During El Niño events, unusually warm sea surface temperatures in the central and eastern tropical Pacific can influence atmospheric circulation and rainfall in Southern California. Next, we explore how this relationship is reflected in historical precipitation patterns.</p>
+    <p class="sd-prose sd-outro">The Pacific Ocean's influence on Southern California's climate extends beyond temperature. During El Niño events, unusually warm waters in the tropical Pacific can also affect rainfall in the region. Next, we explore this relationship through historical precipitation patterns.</p>
   </div>`;
 
 export async function initSanDiego(container, { base = "data/", header = true } = {}) {
@@ -99,14 +102,14 @@ export async function initSanDiego(container, { base = "data/", header = true } 
 
   const deg = (v) => `${fmt2(v).replace("-", "−")}°C`.replace("+", "");
   $(".sd-intro").innerHTML = `
-    <p>San Diego's coastal location makes it an interesting place to explore the relationship between land and ocean temperatures. By comparing historical air temperatures over land with nearby sea surface temperatures, we can examine whether they have followed similar patterns over time.</p>`;
+    <p>San Diego's coastal location offers an opportunity to explore how temperatures over land and in nearby ocean waters have changed over time. Have they experienced similar patterns of warming and cooling?</p>`;
 
   const stat = (r, cls, label, sub) => `<div class="sd-stat-name">${label}</div><div class="sd-stat-sub">${sub}</div><div class="sd-stat-num">${fmt2(r.warm)} °C</div>`;
-  $(".sd-stat-land").innerHTML = stat(land, "land", "Near-surface air temperature", "Land near San Diego");
-  $(".sd-stat-sea").innerHTML = stat(sea, "sea", "Sea surface temperature", "Ocean near San Diego");
+  $(".sd-stat-land").innerHTML = stat(land, "land", "Near-surface air temperature", "Land");
+  $(".sd-stat-sea").innerHTML = stat(sea, "sea", "Sea surface temperature", "Ocean");
 
   // ---- chart ----
-  const svg = d3.select($(".sd-chart")), readout = $(".sd-readout"), READOUT = "Hover over the chart to explore temperature changes over time";
+  const svg = d3.select($(".sd-chart")), readout = $(".sd-readout"), READOUT = "Hover over the chart to explore temperature changes over time.";
   readout.textContent = READOUT;
   const rolls = [...land.roll, ...sea.roll].filter((v) => v != null).concat(0);
   const [lo0, hi0] = d3.extent(rolls), pad = (hi0 - lo0) * 0.08;
@@ -146,8 +149,8 @@ export async function initSanDiego(container, { base = "data/", header = true } 
       const k = Math.max(0, Math.min(years.length - 1, Math.round(x.invert(d3.pointer(e, g.node())[0]) - years[0]))), cx = x(years[k]);
       cursor.attr("x1", cx).attr("x2", cx).style("display", null);
       [land, sea].forEach((r) => { const v = r.roll[k], d = dots[r.id]; if (v == null) d.style("display", "none"); else d.attr("cx", cx).attr("cy", y(v)).style("display", null); });
-      const part = (r) => `<span class="c-${r.id}">${r.short} ${fmt2(r.anomalies[k])} °C${r.roll[k] == null ? "" : ` (10-yr avg ${fmt2(r.roll[k])})`}</span>`;
-      readout.innerHTML = `<b>${years[k]}</b> · ${part(land)} · ${part(sea)}`;
+      const part = (r) => `<span class="c-${r.id}">${r.name} ${r.roll[k] == null ? "–" : `${fmt2(r.roll[k])} °C`}</span>`;
+      readout.innerHTML = `<b>${years[k]}</b> · 10-year average: ${part(land)} · ${part(sea)}`;
     };
     const hide = () => { cursor.style("display", "none"); dots.land.style("display", "none"); dots.sea.style("display", "none"); readout.textContent = READOUT; };
     g.append("rect").attr("class", "sd-overlay").attr("width", iw).attr("height", ih).on("pointermove", show).on("pointerdown", show).on("pointerleave", hide);
