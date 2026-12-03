@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/sea.css">
   <link rel="stylesheet" href="css/climate-panels.css">
   <link rel="stylesheet" href="css/compare-regions.css">
+  <link rel="stylesheet" href="css/ca_precip.css">
   <link rel="stylesheet" href="css/sandiego.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
@@ -32,7 +33,7 @@
   <!-- LAND -->
   <section id="land" data-nav="Land">
     <div class="beat">
-      <h2>Start on land</h2>
+      <h2>We know it's been getting hot on land...</h2>
       <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Look up a city, state, or country to see its trend.</p>
     </div>
     <div id="land-viz">
@@ -78,15 +79,12 @@
       </section>
       <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), near-surface air temperature (<code>tas</code>), interpolated to a 1°×1° grid and masked to cells with more than 5% land and clipped to the coastline. The first trend shown is 1850–1859 (a fit needs enough years to be meaningful).</p>
     </div>
-    <div class="beat">
-      <p>While land temperatures respond quickly to rising greenhouse gas concentrations, the ocean absorbs much of the excess heat. This makes ocean warming another important part of the climate story.</p>
-    </div>
   </section>
 
   <!-- SEA INTRODUCTION -->
   <section id="sea" data-nav="Sea">
     <div class="beat">
-      <h2>Now the ocean</h2>
+      <h2>...But what about the oceans? Well, </h2>
       <div class="bignum">~90%</div>
       <p class="bignum-cap">of the extra heat trapped by greenhouse gases has gone into the ocean.</p>
       <p class="note">TODO: cite the source for this figure (for example, IPCC AR6 or NOAA) before publishing.</p>
@@ -157,7 +155,7 @@
       <h2>Does warming change El Niño?</h2>
       <p>El Niño is a recurring climate pattern involving warmer-than-average sea surface temperatures in the central and eastern tropical Pacific. Explore how its strength or frequency compares across the record. Keep conclusions modest and match them to what the model data shows.</p>
     </div>
-    <div class="viz-slot" id="elnino-viz"><span>El Niño view, for example a Niño 3.4 index line (#elnino-viz)</span></div>
+    <div class="viz-slot" id="nino-corr-viz"></div>
   </section>
 
   <!-- REGIONAL COMPARISON -->
@@ -178,6 +176,49 @@
     </div>
     <div class="viz-slot" id="precip-viz"><span>Precipitation graph (#precip-viz)</span></div>
   </section>
+
+  <!--
+  <section id="ca-precip-container">
+  <div id="ca-precip-subtitle">
+    California winter precipitation
+  </div>
+
+  <div class="ca-controls">
+    <button id="ca-play" aria-label="Play">▶</button>
+
+    <label>
+      Winter <strong id="ca-year-label"></strong>
+    </label>
+
+    <input
+      type="range"
+      id="ca-year"
+      min="0"
+      max="1"
+      value="1"
+      step="1"
+    />
+
+    <span id="ca-summary"></span>
+  </div>
+
+  <p class="ca-instructions">
+    Hover over a grid cell to see its winter precipitation.
+    Use the slider or play button to explore different winters.
+  </p>
+
+  <div id="ca-map">
+    <svg id="ca-svg"></svg>
+    <div id="ca-tooltip" hidden></div>
+  </div>
+
+  <div id="ca-legend-container">
+    <svg id="ca-legend"></svg>
+  </div>
+
+  <p id="ca-note"></p>
+</section>
+-->
 
   <!-- IMPACTS -->
   <section id="impacts" data-nav="Impacts">
@@ -205,5 +246,12 @@
   initCompare(document.getElementById("compare-viz"), { base: "data/" });
   initSanDiego(document.getElementById("sandiego-viz"), { base: "data/" });
   </script>
+  <script type="module">
+  import { initNinoCorr } from "./js/nino-corr.js";
+  initNinoCorr(document.getElementById("nino-corr-viz"), { base: "data/" });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="js/ca_precip.js"></script>
 </body>
 </html>
