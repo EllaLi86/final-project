@@ -83,3 +83,10 @@
 
 /* narrative paragraphs use the page's body font (the host's .viz-slot sets the display font on everything inside) */
 .sd .sd-prose, .sd .sd-prose p, .sd .sd-take-p { font-family: var(--font-body, Georgia, serif); }
+
+/* chart title inside the panel (same look as the regional section's panel titles) */
+.sd-panel > .sd-h { margin: 0 0 0.75rem; font: 700 1.5rem/1.2 var(--sd-font); }
+
+/* the panel has two parts: the overall figures, then the trend over time */
+.sd-panel > .sd-sub { margin: 0 0 0.6rem; font: 700 1.2rem/1.3 var(--sd-font); }
+.sd-panel > .sd-sub-trend { margin-top: 1.75rem; padding-top: 1.5rem; border-top: 1px solid color-mix(in srgb, var(--sd-ink) 14%, transparent); }
