@@ -117,7 +117,7 @@ export function initClimatePanels(container, data) {
     sc.append("p")
       .attr("class", "cp-sub")
       .text(
-        `Each dot is one winter in the model. Correlation r = ${fit.r.toFixed(2)} across ${pts.length} winters.`
+        `Each dot is one San Diego winter in the model. Correlation r = ${fit.r.toFixed(2)} across ${pts.length} winters.`
       );
 
     const readout = sc.append("p")
