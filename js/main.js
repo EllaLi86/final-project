@@ -16,6 +16,7 @@
 
 import { initClimatePanels } from "./climate-panels.js";
 import "./sea.js";
+import "./impact-chain.js";
 
 
 // --------------------------------------------------
