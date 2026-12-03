@@ -1,0 +1,147 @@
+
+/* ==========================================
+   California Winter Precipitation Map
+   ========================================== */
+
+#ca-precip-container {
+  width: 100%;
+  font-family: system-ui, sans-serif;
+  color: #333;
+}
+
+/* ---------- Title and controls ---------- */
+
+#ca-precip-subtitle {
+  font-size: 16px;
+  margin-bottom: 14px;
+  color: #444;
+}
+
+.ca-controls {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.ca-controls button {
+  width: 34px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.ca-controls label {
+  white-space: nowrap;
+}
+
+#ca-year {
+  flex: 1;
+  min-width: 120px;
+  accent-color: #376a9d;
+  cursor: pointer;
+}
+
+#ca-summary {
+  font-size: 13px;
+  color: #555;
+  white-space: nowrap;
+}
+
+.ca-instructions {
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+/* ---------- Map ---------- */
+
+#ca-map {
+  position: relative;
+  width: 100%;
+  height: 520px;
+  background: #e8eff2;
+  overflow: hidden;
+}
+
+#ca-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.precip-cell {
+  cursor: crosshair;
+  transition: fill 0.15s;
+}
+
+.precip-cell:hover {
+  stroke: #222;
+  stroke-width: 1.5px;
+}
+
+.ca-outline {
+  fill: none;
+  stroke: #555;
+  stroke-width: 1.5px;
+  pointer-events: none;
+}
+
+/* ---------- Tooltip ---------- */
+
+#ca-tooltip {
+  position: absolute;
+  z-index: 10;
+  padding: 9px 12px;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.6;
+  pointer-events: none;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+/* ---------- Color legend ---------- */
+
+#ca-legend-container {
+  width: min(100%, 475px);
+  margin-top: 14px;
+}
+
+#ca-legend {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  font-size: 11px;
+}
+
+#ca-legend text {
+  fill: #555;
+}
+
+/* ---------- Notes ---------- */
+
+#ca-note {
+  font-size: 12px;
+  color: #777;
+  margin-top: 8px;
+}
+
+/* ---------- Responsive layout ---------- */
+
+@media (max-width: 600px) {
+  #ca-map {
+    height: 400px;
+  }
+
+  .ca-controls {
+    gap: 8px;
+  }
+
+  #ca-summary {
+    width: 100%;
+  }
+}
