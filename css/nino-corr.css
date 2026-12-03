@@ -1,0 +1,46 @@
+/* El Niño correlation graph: match the shared graph-panel treatment. */
+#nino-corr-viz{width:100%;height: 100%;max-width:var(--wide,70rem);min-height:0;margin:2rem auto 0;padding:clamp(1rem,2.5vw,1.75rem);border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.30);color:var(--ink);font-family:var(--font-display);text-align:left;box-sizing:border-box}
+#nino-corr-viz svg{display:block;width:100%;max-width:100%;height:100%;overflow:visible;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:8px;background:rgba(255,255,255,.58);font-family:var(--font-display)}
+#nino-corr-viz h1,#nino-corr-viz h2,#nino-corr-viz h3,#nino-corr-viz .title,#nino-corr-viz .chart-title{color:var(--ink);font-family:var(--font-display);font-weight:700;line-height:1.15}
+#nino-corr-viz p,#nino-corr-viz .subtitle,#nino-corr-viz .chart-subtitle,#nino-corr-viz .note{color:var(--muted);font-family:var(--font-body)}
+#nino-corr-viz svg text{fill:var(--muted);font-family:var(--font-display)}
+#nino-corr-viz svg .domain,#nino-corr-viz svg .tick line,#nino-corr-viz svg .axis path,#nino-corr-viz svg .axis line{stroke:color-mix(in srgb,var(--ink) 35%,transparent)}
+#nino-corr-viz svg .grid line,#nino-corr-viz svg .grid path{stroke:color-mix(in srgb,var(--ink) 12%,transparent)}
+#nino-corr-viz button,#nino-corr-viz input,#nino-corr-viz select{font-family:var(--font-display)}
+#nino-corr-viz button{color:var(--ink);border:1px solid var(--line);border-radius:6px;background:rgba(255,255,255,.55)}
+#nino-corr-viz button:hover{background:rgba(255,255,255,.85)}
+@media(max-width:600px){#nino-corr-viz{padding:.85rem;border-radius:10px}#nino-corr-viz svg{border-radius:6px}}
+/* Keep the El Niño scatterplot from being compressed by global SVG rules */
+#nino-corr-viz #nc-scatter {
+  display: block;
+  width: 100% !important;
+  height: clamp(460px, 42vw, 600px) !important;
+  min-height: 460px !important;
+  max-height: none !important;
+}
+/* Match El Niño typography to the other graphs */
+
+/* Main text and explanatory information */
+/* Use the same sans-serif font throughout the entire El Niño graph */
+#nino-corr-viz,
+#nino-corr-viz * {
+  font-family: var(--font-display, "Bricolage Grotesque", system-ui, sans-serif) !important;
+}
+
+/* Consistent text color */
+#nino-corr-viz {
+  color: var(--ink, #10222e);
+}
+
+/* Keep chart labels readable */
+#nino-corr-viz svg text {
+  font-weight: 500;
+}
+
+#nino-corr-viz .nc-stat {
+  font-weight: 300;
+}
+
+#nino-corr-viz .nc-lab {
+  font-weight: 600;
+}

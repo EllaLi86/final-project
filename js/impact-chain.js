@@ -60,7 +60,7 @@ function build(host) {
 
   flow.append(root, branches);
   const cap = el("p", "ic-cap");
-  cap.textContent = "Each arrow reads “leads to.” The dashed arrow marks a link scientists are still working out. Sources: IPCC AR6 (WGI), NOAA GFDL, Scripps / UC San Diego, City of San Diego kelp reports.";
+  cap.textContent = "";
   host.append(flow, cap);
 
   if (!("IntersectionObserver" in window)) { host.classList.add("is-in"); return; }
