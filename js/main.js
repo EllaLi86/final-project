@@ -327,6 +327,6 @@ initDashboard().catch(err => console.warn("Dashboard not loaded:", err));
 
 // Scroll-drawn global-mean SST line
 import { initGlobalLine } from "./global-line.js";
-d3.json("data/sst_meta.json")
+if (document.querySelector("#global-viz")) d3.json("data/sst_meta.json")
   .then(meta => initGlobalLine(document.querySelector("#global-viz"), meta))
   .catch(err => console.warn("Global line chart not loaded:", err));

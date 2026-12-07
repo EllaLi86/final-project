@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/nav.css">
   <link rel="stylesheet" href="css/sticky-steps.css">
   <link rel="stylesheet" href="css/water-cycle.css">
+  <link rel="stylesheet" href="css/warming-precip.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
@@ -25,6 +26,7 @@
         <li><a href="#dashboard"><span class="trail-label">Explore</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
         <li><a href="#ocean-sky"><span class="trail-label">Water vapor</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
         <li><a href="#warm-wet"><span class="trail-label">More rain</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#warming-precip-map"><span class="trail-label">Local rainfall</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
       </ol>
     </div>
   </nav>
@@ -317,6 +319,10 @@
     </div>
   </div>
 
+  <section id="warming-precip-map" data-nav="Local rainfall" aria-labelledby="wp-heading">
+    <h2 id="wp-heading">What happens to heavy rain as temperatures rise?</h2>
+    <p>Loading the global rainfall map…</p>
+  </section>
   <!-- METHODS (kept: the "About the data" link in the More rain section points here) -->
   <section id="methods">
     <div class="beat">
@@ -337,8 +343,8 @@
     modal: document.querySelector(".wc-modal"),
   });
   </script>
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
-<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script type="module" src="js/warming-precip.js?v=slider4"></script>
+
 <script src="js/dashboard-resize.js"></script>
 </body>
 </html>
