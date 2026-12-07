@@ -857,24 +857,73 @@ function setPlayButton(playing) {
   btn.querySelector(".ic-pause").toggleAttribute("hidden", !playing);
 }
 
-function suggestions(q) {
-  const some = ["San Diego", "Tokyo", "Niño 3.4", "North Atlantic", "Gulf of Mexico", "Southern Ocean"];
-  return `No match for "${q}". Try ${some.slice(0, -1).join(", ")}, or ${some.at(-1)}.`;
+// Worldwide search: local presets first, then explicit Nominatim requests.
+const geocodeCache = new Map();
+let nextGeocode = 0;
+async function geocode(q, current) {
+  const key = q.toLowerCase();
+  if (geocodeCache.has(key)) return geocodeCache.get(key);
+  const now = Date.now(), slot = Math.max(now, nextGeocode);
+  nextGeocode = slot + 1100;
+  await new Promise(resolve => setTimeout(resolve, slot - now));
+  if (!current()) return [];
+  if (geocodeCache.has(key)) return geocodeCache.get(key);
+  const url = new URL("https://nominatim.openstreetmap.org/search");
+  url.search = new URLSearchParams({q, format: "jsonv2", limit: "5", "accept-language": "en"});
+  const response = await fetch(url, {referrerPolicy: "strict-origin-when-cross-origin"});
+  if (!response.ok) throw new Error("Location service unavailable");
+  const rows = (await response.json()).filter(p => Number.isFinite(Number(p.lat)) && Number.isFinite(Number(p.lon)));
+  geocodeCache.set(key, rows);
+  return rows;
 }
 
 function setupSearch(formId, inputId, msgId, which) {
-  $(formId).addEventListener("submit", e => {
-    e.preventDefault();
-    const q = $(inputId).value.trim();
-    const msg = $(msgId);
-    if (!q) return;
-    const hit = findPlace(q);
-    if (!hit) { msg.textContent = suggestions(q); return; }
-    msg.textContent = "";
-    $(inputId).value = hit.name;
-    setRegion(which, { ...hit });
+  const form = $(formId), input = $(inputId), msg = $(msgId);
+  const choices = document.createElement("select");
+  choices.hidden = true;
+  choices.setAttribute("aria-label", "Choose matching location");
+  choices.style.cssText = "width:100%;max-width:100%;min-width:0;margin-top:.4rem;font:inherit;color:inherit;background:var(--bg);";
+  msg.after(choices);
+  let version = 0, matches = [];
+  function apply(hit, external = false) {
+    choices.hidden = true;
+    input.value = hit.name;
+    if (hit.type === "land" && !state.showLand) {
+      state.showLand = true; $("dash-show-land").checked = true;
+    }
+    if (hit.type === "sea" && !state.showSea) {
+      state.showSea = true; $("dash-show-sea").checked = true;
+    }
+    setRegion(which, {...hit});
     rotateTo(hit.lon, hit.lat);
     setUserPaused(true);
+    render();
+    msg.textContent = external ? `Found ${hit.lat.toFixed(2)}°, ${hit.lon.toFixed(2)}°. Using nearest land model cell. Location data: OpenStreetMap.` : "";
+  }
+  input.addEventListener("input", () => { version++; choices.hidden = true; msg.textContent = ""; });
+  choices.addEventListener("change", () => {
+    if (choices.value !== "") apply(matches[Number(choices.value)], true);
+  });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const q = input.value.trim(), token = ++version;
+    choices.hidden = true;
+    if (!q) return;
+    const preset = PLACES.find(p => squash(p.name) === squash(q));
+    if (preset) { apply(preset); return; }
+    msg.textContent = "Searching worldwide…";
+    try {
+      const rows = await geocode(q, () => token === version);
+      if (token !== version) return;
+      matches = rows.map(p => ({name: p.display_name, label: p.name || p.display_name, detail: p.display_name, type: "land", kind: "city", lat: Number(p.lat), lon: Number(p.lon)}));
+      if (!matches.length) { msg.textContent = "No matches. Try adding the state or country."; return; }
+      if (matches.length === 1) { apply(matches[0], true); return; }
+      choices.replaceChildren(new Option("Choose a matching location", ""), ...matches.map((p,i) => new Option(p.name, String(i))));
+      choices.hidden = false;
+      msg.textContent = "Choose your intended location. Location data: OpenStreetMap.";
+    } catch (err) {
+      if (token === version) msg.textContent = "Worldwide search unavailable. Try again later or click the globe.";
+    }
   });
 }
 
