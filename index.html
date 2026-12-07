@@ -10,11 +10,10 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/climate-panels.css">
-  <link rel="stylesheet" href="css/compare-regions.css">
-  <link rel="stylesheet" href="css/ca_precip.css">
-  <link rel="stylesheet" href="css/sandiego.css">
   <link rel="stylesheet" href="css/nino-corr.css">
   <link rel="stylesheet" href="css/nav.css">
+  <link rel="stylesheet" href="css/sticky-steps.css">
+  <link rel="stylesheet" href="css/water-cycle.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
@@ -25,9 +24,9 @@
       <svg class="trail-line" aria-hidden="true"><line class="trail-unread"/><line class="trail-read"/></svg>
       <ol>
         <li><a href="#dashboard"><span class="trail-label">Explore</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#ocean-sky"><span class="trail-label">Water vapor</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#warm-wet"><span class="trail-label">More rain</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
         <li><a href="#sea"><span class="trail-label">Ocean heat</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
-        <li><a href="#compare"><span class="trail-label">Compare</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
-        <li><a href="#san-diego"><span class="trail-label">San Diego</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
         <li><a href="#elnino"><span class="trail-label">El Niño</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
         <li><a href="#precip"><span class="trail-label">Rain</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
         <li><a href="#impacts"><span class="trail-label">Impacts</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
@@ -66,7 +65,7 @@
   <section class="dash-intro">
     <div class="beat">
       <h2>We know it's been getting hot on land...</h2>
-      <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Spin the globe, pick any city or ocean region, and compare how much each one has warmed.</p>
+      <p>Land heats up faster than the ocean, so it is where many of us notice warming first.<br>Spin the globe, pick any city or ocean region, and compare how much each one has warmed.</p>
     </div>
   </section>
 
@@ -174,6 +173,156 @@
     <p class="dash-source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), 1850–2014. Land: near-surface air temperature (<code>tas</code>) on a 1° grid. Sea: sea-surface temperature (<code>tos</code>); the globe uses the model's ~1° grid and the charts use 2° cells. Cities use their nearest land cell; ocean regions average the ocean cells in a lat/lon box. Total change is the fitted trend times the number of years.</p>
   </div>
 
+  <!-- 02 + 03: sticky scrollytelling. Text steps on the left, a sticky visual on the right, progress dots:
+       js/sticky-steps.js + css/sticky-steps.css. Below 800px each step shows its own copy of the visual (.sticky-fig).
+       Charts: js/water-cycle.js (every number comes from data/water_cycle.json). -->
+  <div class="sticky-group" data-sticky-steps data-label="Sections 02 and 03">
+    <section id="ocean-sky" class="sticky-section" data-nav="Water vapor">
+      <div class="sticky-steps">
+        <div class="sticky-step" data-step="02-1" data-label="02 — Your guess">
+          <div class="sticky-text">
+            <p class="wc-label">02 — MORE WATER IN THE AIR</p>
+            <h2>A warmer ocean means a wetter sky.</h2>
+            <p class="wc-q" id="wc-q">Since the 1850s, how much more water vapor does the air hold?</p>
+            <p class="wc-small wc-guess-help" id="wc-guess-help">Drag to make your guess, then hit Reveal.</p>
+            <div class="wc-guess-row">
+              <label>
+                <input class="wc-guess-input is-untouched" type="range" min="0" max="20" step="0.5" value="10" aria-labelledby="wc-q" aria-describedby="wc-guess-help">
+                <output class="wc-guess-out" aria-live="polite">10%</output>
+              </label>
+              <button type="button" class="wc-btn wc-reveal-btn" disabled>Reveal</button>
+            </div>
+          </div>
+          <div class="sticky-fig"><div class="wc-fill wc-vapor-chart"></div></div>
+        </div>
+
+        <div class="sticky-step" data-step="02-2" data-label="02 — The answer">
+          <div class="sticky-text wc-answer" aria-live="polite">
+            <p class="wc-big"></p>
+            <p class="wc-guessed" hidden></p>
+            <p class="wc-verdict" hidden></p>
+            <p class="wc-text wc-lake" hidden></p>
+          </div>
+          <div class="sticky-fig">
+            <div class="wc-legend wc-after-reveal"></div>
+            <div class="wc-fill wc-vapor-chart"></div>
+            <p class="wc-key wc-after-reveal"><span>Thin line: each year</span><span class="thick">Thick line: 10-year average</span></p>
+          </div>
+        </div>
+
+        <div class="sticky-step" data-step="02-3" data-label="02 — Over time">
+          <div class="sticky-text">
+            <p class="wc-text wc-lead">It didn’t happen all at once. As the ocean warmed, the air filled with more water.</p>
+          </div>
+          <div class="sticky-fig"><div class="wc-fill wc-vapor-chart" data-highlight="always"></div></div>
+        </div>
+      </div>
+
+      <div class="sticky-visual">
+        <div class="wc-legend wc-after-reveal"></div>
+        <div class="wc-fill wc-vapor-chart" data-main></div>
+        <p class="wc-key wc-after-reveal"><span>Thin line: each year</span><span class="thick">Thick line: 10-year average</span></p>
+      </div>
+    </section>
+
+    <section id="warm-wet" class="sticky-section" data-nav="More rain">
+      <div class="sticky-steps">
+        <div class="sticky-step" data-step="03-1" data-label="03 — More rain">
+          <div class="sticky-text">
+            <p class="wc-label">03 — MORE RAIN</p>
+            <h2>Every warm year is a test run.</h2>
+            <p class="wc-text wc-intro">So does a warmer ocean mean more rain? We can’t fast-forward to see a warmer world, but some years the ocean already runs warmer than usual. Those years give us a test run.</p>
+            <div class="wc-warm-slider">
+              <label class="wc-slider-label" for="wc-warm-input">How much warmer is the ocean than usual?</label>
+              <p class="wc-drag-hint" aria-hidden="true"><svg class="wc-drag-icon" viewBox="0 0 24 16" width="22" height="15"><path d="M2 8h20M6 3.5 1.5 8 6 12.5M18 3.5 22.5 8 18 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag the slider to warm the ocean</p>
+              <div class="wc-slider-row">
+                <div class="wc-slider-track">
+                  <input id="wc-warm-input" class="wc-warm-input" type="range" min="0" max="0.3" step="0.01" value="0">
+                  <span class="wc-thumb-bubble" aria-hidden="true">0.00 °C</span>
+                  <div class="wc-ticks" aria-hidden="true"><span>Normal year</span><span>Warmest years (+0.3 °C)</span></div>
+                </div>
+                <output class="wc-warm-out" for="wc-warm-input">0.00 °C</output>
+              </div>
+            </div>
+          </div>
+          <div class="sticky-fig">
+            <div class="wc-cycle-wrap">
+              <figure class="wc-cycle-fig">
+                <div class="wc-cycle"></div>
+              </figure>
+              <div class="wc-cycle-side">
+                <dl class="wc-stats"></dl>
+                <p class="wc-lakes" aria-live="polite"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sticky-step" data-step="03-2" data-label="03 — The evidence">
+          <div class="sticky-text">
+            <h2>The real years agree.</h2>
+            <p class="wc-agree"><span class="wc-agree-n"></span> <span class="wc-agree-line"></span></p>
+            <p class="wc-text">The warmer the ocean ran, the more rain fell.</p>
+            <p class="wc-small wc-longrun">Over the long run, rain has risen more slowly than water vapor, but every warmer-ocean year points the same way.</p>
+            <div class="wc-warm-slider wc-warm-slider-mini">
+              <label class="wc-slider-label" for="wc-warm-input-2">How much warmer is the ocean than usual?</label>
+              <p class="wc-drag-hint" aria-hidden="true"><svg class="wc-drag-icon" viewBox="0 0 24 16" width="22" height="15"><path d="M2 8h20M6 3.5 1.5 8 6 12.5M18 3.5 22.5 8 18 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag the slider to warm the ocean</p>
+              <div class="wc-slider-row">
+                <div class="wc-slider-track">
+                  <input id="wc-warm-input-2" class="wc-warm-input" type="range" min="0" max="0.3" step="0.01" value="0">
+                  <span class="wc-thumb-bubble" aria-hidden="true">0.00 °C</span>
+                  <div class="wc-ticks" aria-hidden="true"><span>Normal year</span><span>Warmest years (+0.3 °C)</span></div>
+                </div>
+                <output class="wc-warm-out" for="wc-warm-input-2">0.00 °C</output>
+              </div>
+            </div>
+            <button type="button" class="wc-btn wc-data-btn" aria-haspopup="dialog">See the data behind this</button>
+            <p class="wc-small wc-source">Climate model data · <a href="#methods">About the data</a></p>
+          </div>
+          <div class="sticky-fig">
+            <div class="wc-scatter-wrap">
+              <div class="wc-fill wc-rain-scatter"></div>
+              <p class="wc-scatter-line">Warmer years are wetter years: the dots climb to the right.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sticky-visual">
+        <div class="sticky-layer is-on" data-layer="cycle">
+          <div class="wc-cycle-wrap">
+              <figure class="wc-cycle-fig">
+                <div class="wc-cycle"></div>
+              </figure>
+              <div class="wc-cycle-side">
+                <dl class="wc-stats"></dl>
+                <p class="wc-lakes" aria-live="polite"></p>
+              </div>
+            </div>
+        </div>
+        <div class="sticky-layer" data-layer="scatter">
+          <div class="wc-scatter-wrap">
+              <div class="wc-fill wc-rain-scatter"></div>
+              <p class="wc-scatter-line">Warmer years are wetter years: the dots climb to the right.</p>
+            </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="wc-modal" hidden>
+    <div class="wc-modal-backdrop" data-close></div>
+    <div class="wc-modal-box" role="dialog" aria-modal="true" aria-labelledby="wc-modal-title">
+      <div class="wc-modal-head">
+        <h3 id="wc-modal-title">The data behind this: year by year</h3>
+        <button type="button" class="wc-btn wc-modal-close" data-close>Close <span aria-hidden="true">✕</span></button>
+      </div>
+      <div class="wc-scatters"></div>
+      <p class="wc-small">Each dot is one year. Both axes show the difference from the 30 years around that year. r is the correlation; “% per °C” is the slope of the line.</p>
+      <p class="wc-small">Global averages from one climate model run (MIROC6 historical, r5i1p1f1). Ocean temperature covers up to 63°N. “Warmer than usual” compares each year with the 30 years around it.</p>
+    </div>
+  </div>
+
   <!-- SEA INTRODUCTION -->
   <section id="sea" data-nav="Sea">
     <div class="beat">
@@ -194,16 +343,6 @@
         <div class="step" data-step="3"><p>After 1980: placeholder for the acceleration in ocean warming.</p></div>
       </div>
     </div>
-  </section>
-
-  <!-- REGIONAL COMPARISON -->
-  <section id="compare" data-nav="Compare">
-    <div class="viz-slot" id="compare-viz"><span>Two-region comparison (#compare-viz)</span></div>
-  </section>
-
-  <!-- SAN DIEGO -->
-  <section id="san-diego" data-nav="San Diego">
-    <div class="viz-slot" id="sandiego-viz"><span>San Diego focus (#sandiego-viz)</span></div>
   </section>
 
   <!-- EL NIÑO -->
@@ -283,6 +422,14 @@
     </div>
   </section>
 
+  <!-- METHODS (data notes for "Water vapor" and "More rain") -->
+  <section id="methods">
+    <div class="beat">
+      <h2>Methods</h2>
+      <p class="note">Global averages from one climate model run (MIROC6 historical, r5i1p1f1). Ocean temperature covers up to 63°N. “Warmer than usual” compares each year with the 30 years around it.</p>
+    </div>
+  </section>
+
   <!-- CREDITS -->
   <section id="credits" data-nav="Credits">
     <div class="beat">
@@ -294,18 +441,21 @@
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
   <script type="module" src="js/main.js"></script>
   <script type="module">
-  import { initCompare } from "./js/compare-regions.js";
-  import { initSanDiego } from "./js/sandiego.js";
-  initCompare(document.getElementById("compare-viz"), { base: "data/" });
-  initSanDiego(document.getElementById("sandiego-viz"), { base: "data/" });
-  </script>
-  <script type="module">
   import { initNinoCorr } from "./js/nino-corr.js";
   initNinoCorr(document.getElementById("nino-corr-viz"), { base: "data/" });
 </script>
+  <script type="module">
+  import { initStickySteps } from "./js/sticky-steps.js";
+  import { initWaterCycle } from "./js/water-cycle.js";
+  initStickySteps(document.querySelector("[data-sticky-steps]"));
+  initWaterCycle({
+    oceanSky: document.getElementById("ocean-sky"),
+    warmWet: document.getElementById("warm-wet"),
+    modal: document.querySelector(".wc-modal"),
+  });
+  </script>
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
-<script src="js/ca_precip.js"></script>
 <script src="js/dashboard-resize.js"></script>
 </body>
 </html>

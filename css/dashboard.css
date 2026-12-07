@@ -22,7 +22,8 @@
 
 /* The heading above the dashboard and the data note below it */
 .dash-intro { padding-bottom: 1rem; }
-.dash-intro .beat { margin-bottom: 0; }
+.dash-intro .beat { margin-bottom: 0; max-width: 1440px; }   /* paragraph spans the page, capped like the dashboard */
+.dash-intro .beat h2 { max-width: var(--col); }            /* heading keeps its two-line wrap */
 
 .dash-source-wrap { padding: 0.5rem var(--page-margin) 2rem; }
 

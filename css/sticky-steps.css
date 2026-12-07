@@ -1,0 +1,80 @@
+/* Sticky scrollytelling (js/sticky-steps.js). Reusable: see the markup notes at the top of js/sticky-steps.js. */
+
+/* Each section: text steps (~40%) beside a sticky visual (~60%) */
+.sticky-group .sticky-section {
+  display: grid;
+  grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+  column-gap: clamp(1.5rem, 4vw, 4.5rem);
+  max-width: calc(1500px + 2 * var(--page-margin));
+  margin: 0 auto;
+  padding: 0 var(--page-margin);
+}
+.sticky-group section[data-nav] { scroll-margin-top: var(--nav-h, 64px); }
+
+/* The steps: each about one screen tall, text centered; the active one is fully opaque */
+.sticky-steps {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  /* lets the last step reach the middle of the screen while the visual is still stuck */
+  padding-bottom: 10vh;
+}
+.sticky-step {
+  min-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(1rem, 4vh, 2rem) 0;
+  opacity: 0.3;
+  transition: opacity 0.6s ease;
+}
+.sticky-step.is-active { opacity: 1; }
+.sticky-text > :last-child { margin-bottom: 0; }
+.sticky-fig { display: none; }
+
+/* The visual: sticky under the site's top nav (--nav-h, set in js/main.js), one screen tall */
+.sticky-visual {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  position: sticky;
+  top: var(--nav-h, 64px);
+  height: calc(100vh - var(--nav-h, 64px));
+  height: calc(100dvh - var(--nav-h, 64px));
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: clamp(1rem, 5vh, 3rem) 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+}
+
+/* Several visuals in one sticky spot, cross-faded by the section's script (class "is-on") */
+.sticky-visual:has(.sticky-layer) { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.sticky-layer {
+  grid-area: 1 / 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.6s ease, visibility 0s linear 0.6s;
+}
+.sticky-layer.is-on { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; }
+
+/* Narrow screens: nothing sticky; each step's text sits above its own visual */
+@media (max-width: 799px) {
+  .sticky-group .sticky-section { grid-template-columns: minmax(0, 1fr); padding: 0 var(--page-margin); }
+  .sticky-visual, .sticky-visual:has(.sticky-layer) { display: none; }
+  .sticky-steps { padding-bottom: 0; }
+  .sticky-step { min-height: 0; padding: clamp(2rem, 6vh, 3rem) 0; opacity: 1; }
+  .sticky-fig { display: flex; flex-direction: column; gap: 0.5rem; margin-top: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-step, .sticky-layer, .sticky-layer.is-on { transition: none; }
+}

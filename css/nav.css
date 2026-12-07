@@ -36,7 +36,8 @@ section[data-nav] { scroll-margin-top: var(--nav-h); }
 .trail ol {
   position: relative;                      /* above the line */
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-auto-flow: column;                  /* one equal column per entry */
+  grid-auto-columns: minmax(0, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -155,7 +156,7 @@ section[data-nav] { scroll-margin-top: var(--nav-h); }
   }
   .trail-row::-webkit-scrollbar { display: none; }
   .trail ol {
-    grid-template-columns: repeat(8, minmax(84px, 1fr));
+    grid-auto-columns: minmax(84px, 1fr);
     width: max-content;
     padding: 0 12px;
   }
