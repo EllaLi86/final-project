@@ -14,39 +14,25 @@
   <link rel="stylesheet" href="css/ca_precip.css">
   <link rel="stylesheet" href="css/sandiego.css">
   <link rel="stylesheet" href="css/nino-corr.css">
+  <link rel="stylesheet" href="css/nav.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
-  <style>
-    /* Top navigation only */
-    .story-nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:center;gap:1.5rem;min-height:64px;padding:12px var(--page-margin);background:color-mix(in srgb,var(--bg) 88%,white);backdrop-filter:blur(18px);font-family:var(--font-display)}
-    .story-nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
-    .story-nav nav{display:flex;align-items:center;gap:clamp(12px,2vw,28px);overflow-x:auto;min-width:0;padding:4px}
-    .story-nav nav a{font-size:13px;color:var(--ink);opacity:.62;border-radius:3px;transition:opacity .2s}
-    .story-nav nav a:hover{opacity:1;text-decoration:underline;text-underline-offset:4px}
-    .story-nav nav a[aria-current]{opacity:1;font-weight:500}
-    .story-nav nav a:focus-visible{opacity:1;outline:2px solid var(--ink);outline-offset:2px}
-    /* Wave progress bar along the bottom edge and the drop under the active link (js/nav.js) */
-    .story-nav .nav-wave{position:absolute;left:0;bottom:0;display:block;width:100%;height:7px;pointer-events:none}
-    .story-nav .nav-drop{position:absolute;left:0;bottom:10px;width:8px;height:11px;fill:#1f5f8f;opacity:0;pointer-events:none;transition:opacity .2s}
-    .story-nav .nav-drop.is-ready{transition:left .45s cubic-bezier(.5,1.6,.4,1),opacity .2s}
-    @media(prefers-reduced-motion:reduce){.story-nav .nav-drop.is-ready{transition:left .12s linear,opacity .2s}.story-nav nav a{transition:none}}
-    section[data-nav]{scroll-margin-top:var(--nav-h,64px)}
-    @media(max-width:600px){.story-nav{flex-wrap:wrap;gap:4px;padding:10px 16px}.story-nav nav{width:100%;gap:18px}}
-  </style>
 </head>
 <body>
 
-  <header class="story-nav">
-    <nav aria-label="Main navigation">
-      <a href="#dashboard">Explore</a>
-      <a href="#sea">Ocean heat</a>
-      <a href="#compare">Compare</a>
-      <a href="#san-diego">San Diego</a>
-      <a href="#elnino">El Niño</a>
-      <a href="#precip">Rain</a>
-      <a href="#impacts">Impacts</a>
-      <a href="#credits">Credits</a>
-    </nav>
-  </header>
+  <!-- Section navigation: a trail of water drops on the right (js/nav.js, css/nav.css) -->
+  <nav class="trail is-hero" aria-label="Sections">
+    <i class="trail-line" aria-hidden="true"><i class="trail-read"></i></i>
+    <ol>
+      <li><a href="#dashboard"><span class="trail-label">Explore</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#sea"><span class="trail-label">Ocean heat</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#compare"><span class="trail-label">Compare</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#san-diego"><span class="trail-label">San Diego</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#elnino"><span class="trail-label">El Niño</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#precip"><span class="trail-label">Rain</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#impacts"><span class="trail-label">Impacts</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+      <li><a href="#credits"><span class="trail-label">Credits</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
+    </ol>
+  </nav>
 
   <!-- INTRO -->
   <section id="intro" data-nav="Intro" class="hero">

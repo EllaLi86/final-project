@@ -1,6 +1,6 @@
 
 /*
- * Page shell: warming background, top nav progress, stripes, and scroll events.
+ * Page shell: warming background, section nav trail, stripes, and scroll events.
  *
  * Teammates: add your module below, e.g.
  *   import { initLand } from "./js/land.js";
@@ -163,32 +163,15 @@ if (curtain && curtainBtn && hint && stripes) {
 
 
 // --------------------------------------------------
-// Sticky top nav height -> --nav-h, so the hero fills
-// exactly the rest of the first screen
+// Section nav: the trail of drops on the right (js/nav.js)
 // --------------------------------------------------
 
-const storyNav = document.querySelector(".story-nav");
-
-if (storyNav) {
-  new ResizeObserver(() => {
-    document.documentElement.style.setProperty(
-      "--nav-h",
-      `${storyNav.offsetHeight}px`
-    );
-  }).observe(storyNav);
-}
+const trail = document.querySelector(".trail");
+const nav = trail ? initNav(trail) : null;
 
 
 // --------------------------------------------------
-// Top nav: wave progress bar and the active-section drop
-// (js/nav.js). It replaces the old thermometer rail.
-// --------------------------------------------------
-
-const nav = storyNav ? initNav(storyNav) : null;
-
-
-// --------------------------------------------------
-// Scroll progress: page color, nav progress bar, and events
+// Scroll progress: page color, nav trail line, and events
 // --------------------------------------------------
 
 const root = document.documentElement;
