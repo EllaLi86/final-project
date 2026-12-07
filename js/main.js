@@ -15,7 +15,7 @@
 // --------------------------------------------------
 
 import { initClimatePanels } from "./climate-panels.js";
-import "./sea.js";
+import { initDashboard } from "./dashboard.js";
 import "./impact-chain.js";
 
 
@@ -111,6 +111,63 @@ if (stripes) {
 
     stripes.appendChild(s);
   });
+}
+
+
+// --------------------------------------------------
+// Hero curtain: the button slides the stripes off
+// to reveal the hint behind them
+// --------------------------------------------------
+
+const HINT = "Hint: it's our oceans";
+
+const curtain = document.querySelector("#curtain");
+const curtainBtn = document.querySelector("#curtain-btn");
+const hint = document.querySelector("#hero-hint");
+let curtainTouched = false;
+
+function setCurtain(open) {
+  // The text goes in when opening, so the aria-live region announces it
+  // and it can't show through while the stripes fade in on load.
+  if (open) {
+    hint.textContent = HINT;
+  }
+
+  curtain.classList.toggle("is-open", open);
+  curtainBtn.setAttribute("aria-expanded", String(open));
+  curtainBtn.textContent = open ? "Put it back" : "What's behind it?";
+}
+
+if (curtain && curtainBtn && hint && stripes) {
+  curtainBtn.addEventListener("click", () => {
+    curtainTouched = true;
+    setCurtain(!curtain.classList.contains("is-open"));
+  });
+
+  // Once the stripes are back in place, take the hint out of the reading order.
+  stripes.addEventListener("transitionend", e => {
+    if (e.target === stripes && !curtain.classList.contains("is-open")) {
+      hint.textContent = "";
+    }
+  });
+
+  // Auto-reveal: if the reader scrolls down out of the hero without
+  // clicking, open the curtain while the bar is still on screen.
+  const heroObserver = new IntersectionObserver(([e]) => {
+    if (
+      !curtainTouched &&
+      e.intersectionRatio < 0.6 &&
+      e.boundingClientRect.top < 0
+    ) {
+      curtainTouched = true;
+      setCurtain(true);
+      heroObserver.disconnect();
+    }
+  }, {
+    threshold: [0.6]
+  });
+
+  heroObserver.observe(document.querySelector("#intro"));
 }
 
 
@@ -305,6 +362,9 @@ if (climateContainer) {
 // Teammate modules
 // Add other imports at the top and initialize them here.
 // --------------------------------------------------
+
+// Land + sea dashboard (globe, Region A chart, A-vs-B comparison)
+initDashboard().catch(err => console.warn("Dashboard not loaded:", err));
 
 // Scroll-drawn global-mean SST line
 import { initGlobalLine } from "./global-line.js";

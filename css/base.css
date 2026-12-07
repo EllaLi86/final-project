@@ -111,21 +111,111 @@ section { padding: 7rem var(--page-margin); }
   padding: 0 var(--page-margin);
 }
 
+/* Sized from the column width so the headline fills the same width as the stripes
+   (the text is about 16 em wide); on narrow screens it wraps into even lines. */
+.hero h1 {
+  max-width: none;
+  font-size: clamp(2.2rem, calc((min(100vw, var(--wide)) - 2 * var(--page-margin)) / 16.8), 4.8rem);
+  text-wrap: balance;
+}
+
 .dek {
   font-size: 1.35rem;
   max-width: 30rem;
   color: var(--muted);
 }
 
-/* Warming stripes */
-.stripes {
-  display: flex;
-  height: 100px;
-  width: calc(100% - 2 * var(--page-margin));
+.hero .byline { margin-bottom: 0; }
+
+/* Warming stripes, used as a curtain over the headline's hint */
+.hero-figure {
+  /* Same box as .hero-text, so the bar lines up with the headline's left edge */
+  width: 100%;
   max-width: var(--wide);
-  margin: 2.5rem auto 0;
+  margin: 1.5rem auto 0;       /* close to the byline so the hero reads as one unit */
+  padding: 0 var(--page-margin);
+}
+
+.stripes-box {
+  --bar-h: 100px;
+  position: relative;
+}
+
+.curtain {
+  position: relative;
+  height: var(--bar-h);
   border-radius: 7px;
-  overflow: hidden;
+  overflow: hidden;            /* the stripes slide out of view, not past the edge */
+}
+
+.curtain-hint {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: #c4deed;
+  color: #1f5f8f;
+  font: 700 clamp(2.5rem, 4.2vw, 3.5rem)/1 var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+.stripes {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1);
+}
+
+.curtain.is-open .stripes { transform: translateX(101%); }
+
+.curtain-btn {
+  position: absolute;
+  z-index: 1;
+  top: calc(var(--bar-h) / 2);
+  right: 0.75rem;
+  transform: translateY(-50%);
+  padding: 0.4rem 1rem;
+  border: 1px solid #14212b;
+  border-radius: 999px;
+  background: #dae8f1;
+  color: #14212b;
+  font: 500 0.9rem/1.2 var(--font-display);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+}
+
+.curtain-btn:hover {
+  background: #14212b;
+  color: #dae8f1;
+}
+
+.curtain-btn:focus-visible {
+  outline: 3px solid #14212b;
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px #dae8f1;   /* light halo so the ring shows on dark stripes */
+}
+
+.stripes-years {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font: 0.8rem/1.2 var(--font-display);
+  color: var(--muted);
+}
+
+.stripes-cap {
+  margin: 0.35rem 0 0;
+  font: 0.95rem/1.4 var(--font-body);
+  color: var(--muted);
+}
+
+/* Mid-width: keep the centered hint clear of the button on the right */
+@media (min-width: 601px) and (max-width: 1000px) {
+  .curtain-hint { padding-right: 11rem; }
 }
 
 .stripes i {
@@ -160,8 +250,6 @@ section { padding: 7rem var(--page-margin); }
 }
 
 /* Consistent panel frame for every graph module */
-#land-viz,
-#sea-viz,
 #global-viz,
 #precip-viz {
   width: 100%;
@@ -179,8 +267,6 @@ section { padding: 7rem var(--page-margin); }
   text-align: left;
 }
 
-#land-viz h1, #land-viz h2, #land-viz h3,
-#sea-viz h1, #sea-viz h2, #sea-viz h3,
 #global-viz h1, #global-viz h2, #global-viz h3,
 #precip-viz h1, #precip-viz h2, #precip-viz h3 {
   color: var(--ink);
@@ -190,7 +276,6 @@ section { padding: 7rem var(--page-margin); }
   margin: 0 0 0.65rem;
 }
 
-#land-viz p, #sea-viz p,
 #global-viz p, #precip-viz p {
   font-family: var(--font-display);
 }
@@ -360,10 +445,17 @@ section { padding: 7rem var(--page-margin); }
 
 @media (max-width: 600px) {
   section { padding-top: 5rem; padding-bottom: 5rem; }
-  .stripes { height: 65px; }
+  .stripes-box { --bar-h: 65px; }
+  .curtain-hint { font-size: clamp(1.35rem, 7vw, 2rem); }
+  .curtain-btn {                 /* centered below the bar instead of on top of it */
+    position: static;
+    display: block;
+    transform: none;
+    margin: 0.75rem auto 0;
+  }
   .scrolly-viz { padding-left: 1rem; padding-right: 1rem; }
   .scrolly-viz .viz-slot { height: 65svh; }
-  #land-viz, #sea-viz, #global-viz, #precip-viz {
+  #global-viz, #precip-viz {
     padding: 0.9rem;
     margin: 1rem auto;
   }
@@ -372,5 +464,10 @@ section { padding: 7rem var(--page-margin); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .stripes i { animation: none; }
+  /* No slide: the stripes fade out and the hint fades in */
+  .stripes { transition: opacity 0.4s; }
+  .curtain.is-open .stripes { transform: none; opacity: 0; }
+  .curtain-hint { opacity: 0; transition: opacity 0.4s; }
+  .curtain.is-open .curtain-hint { opacity: 1; }
   .step p { transition: none; }
 }

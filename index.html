@@ -8,8 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/land.css">
-  <link rel="stylesheet" href="css/sea.css">
+  <link rel="stylesheet" href="css/dashboard.css">
   <link rel="stylesheet" href="css/climate-panels.css">
   <link rel="stylesheet" href="css/compare-regions.css">
   <link rel="stylesheet" href="css/ca_precip.css">
@@ -24,62 +23,130 @@
   <!-- INTRO -->
   <section id="intro" data-nav="Intro" class="hero">
     <div class="hero-text">
-      <h1>The real reason behind all of this rain (hint: It's our oceans)</h1>
+      <h1>The real reason behind all of this rain</h1>
       <p class="dek">Land and ocean temperatures, El Niño, and precipitation in a climate model, 1850–2014.</p>
       <p class="byline">By Amelia Oo, Bianca Grunbaum, Ella Li, Lydia Chin</p>
     </div>
-    <div class="stripes" id="stripes" role="img" aria-label="Warming stripes: one bar per year, colored from cool blue to hot red"></div>
+    <!-- Stripes as a curtain: the hint sits behind the bar; the button slides the stripes away. -->
+    <div class="hero-figure">
+      <div class="stripes-box">
+        <div class="curtain" id="curtain">
+          <p class="curtain-hint" id="hero-hint" aria-live="polite"></p>
+          <div class="stripes" id="stripes" role="img" aria-label="Warming stripes: one bar per year, colored from cool blue to hot red"></div>
+        </div>
+        <div class="stripes-years" aria-hidden="true"><span>1850</span><span>2014</span></div>
+        <button class="curtain-btn" id="curtain-btn" type="button" aria-expanded="false" aria-controls="hero-hint">What's behind it?</button>
+        <p class="stripes-cap">Each stripe is one year of global temperature, 1850 → 2014.</p>
+      </div>
+    </div>
   </section>
 
-  <!-- LAND -->
-  <section id="land" data-nav="Land">
+  <!-- LAND + SEA DASHBOARD (replaces the separate land map and ocean map) -->
+  <section id="dashboard" data-nav="Land &amp; Sea">
     <div class="beat">
       <h2>We know it's been getting hot on land...</h2>
-      <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Look up a city, state, or country to see its trend.</p>
+      <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Spin the globe, pick any city or ocean region, and compare how much each one has warmed.</p>
     </div>
-    <div id="land-viz">
-      <p class="land-sub" id="land-subtitle"></p>
-      <div class="controls">
-        <button id="land-play" type="button" aria-label="Play">▶</button>
-        <label class="slider">
-          <span>End year <strong id="land-year-label">2014</strong></span>
-          <input id="land-year" type="range" min="1859" max="2014" step="1" value="2014">
-        </label>
-        <div class="toggle" role="radiogroup" aria-label="Land units">
-          <label><input type="radio" name="land-mode" value="rate" checked> °C / decade</label>
-          <label><input type="radio" name="land-mode" value="total"> Total change (°C)</label>
+
+    <div class="dash" id="dash">
+      <!-- Left: globe and controls -->
+      <div class="dash-card dash-left">
+        <div class="dash-globe-box">
+          <canvas id="dash-globe" tabindex="0" role="img" aria-label="Globe colored by warming trend"></canvas>
+          <div class="dash-globe-btns">
+            <button type="button" id="dash-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+            <button type="button" id="dash-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+            <button type="button" id="dash-reset" aria-label="Reset view" title="Reset view">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H3.5A9 9 0 1 0 12 3V0L7.5 4 12 8z"/></svg>
+            </button>
+            <button type="button" id="dash-spin" aria-label="Pause spinning" title="Pause spinning">
+              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z"/></svg>
+            </button>
+          </div>
         </div>
-        <label class="land-find">Find a city
-          <input id="land-city" list="land-cities" placeholder="Any city, e.g. Tokyo" autocomplete="off">
-          <datalist id="land-cities"></datalist>
-        </label>
-        <button id="land-find-btn" type="button">Search</button>
-        <span id="land-find-status" class="muted" role="status"></span>
+        <svg id="dash-legend" class="dash-legend" aria-hidden="true"></svg>
+        <p class="dash-note" id="dash-globe-note"></p>
+        <p class="dash-hint">Drag or use the arrow keys to rotate. Click a spot to make it Region A.</p>
+
+        <div class="dash-controls">
+          <div class="dash-year-row">
+            <button type="button" id="dash-play" class="dash-play" aria-label="Play years 1850 to 2014">
+              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            </button>
+            <label class="dash-slider" for="dash-year">
+              <span>End year <strong id="dash-year-label">2014</strong></span>
+              <input id="dash-year" type="range" min="1850" max="2014" step="1" value="2014">
+            </label>
+          </div>
+
+          <fieldset class="dash-toggle">
+            <legend>Measure</legend>
+            <label><input type="radio" name="dash-mode" value="rate" checked> °C / decade</label>
+            <label><input type="radio" name="dash-mode" value="total"> Total change</label>
+          </fieldset>
+
+          <form class="dash-search" id="dash-a-form" role="search">
+            <label for="dash-a-input">Find a city or ocean region</label>
+            <div class="dash-search-row">
+              <input id="dash-a-input" list="dash-places" autocomplete="off" placeholder="e.g. Tokyo or Niño 3.4">
+              <button type="submit">Search</button>
+            </div>
+            <p class="dash-msg" id="dash-a-msg" aria-live="polite"></p>
+          </form>
+          <datalist id="dash-places"></datalist>
+
+          <fieldset class="dash-layers">
+            <legend>Layers</legend>
+            <label><input type="checkbox" id="dash-show-sea" checked> Show sea temperature</label>
+            <label><input type="checkbox" id="dash-show-land" checked> Show land temperature</label>
+          </fieldset>
+        </div>
       </div>
-      <p class="hint">Scroll or pinch to zoom · drag to pan · double-click or use the ⟲ button to reset · hover a cell for its country and nearest city · click a city dot, a cell, or search any city to chart its yearly temperature.</p>
-      <div class="land-wrap">
-        <canvas id="land-map"></canvas>
-        <svg id="land-axes"></svg>
-        <div class="zoom-controls">
-          <button type="button" id="land-zoom-in" aria-label="Zoom in">+</button>
-          <button type="button" id="land-zoom-out" aria-label="Zoom out">−</button>
-          <button type="button" id="land-zoom-reset" aria-label="Reset zoom">⟲</button>
+
+      <!-- Right: charts -->
+      <div class="dash-right">
+        <div class="dash-card">
+          <h3 id="dash-a-title">Region A</h3>
+          <p class="dash-key" id="dash-a-legend"><span><i class="dash-swatch is-a"></i><span id="dash-a-legend-label"></span></span><span><i class="dash-swatch is-ref"></i>1850–1900 average</span></p>
+          <p class="dash-msg" id="dash-a-hidden" hidden></p>
+          <svg id="dash-a-chart" class="dash-chart" role="img" aria-label="Yearly temperature anomaly for Region A, 1850 to 2014"></svg>
         </div>
-        <div id="land-tooltip" class="tooltip" hidden></div>
+
+        <div class="dash-card">
+          <div class="dash-cmp-head">
+            <h3>Comparing <span id="dash-cmp-a"></span> and<span class="sr-only" id="dash-cmp-b-sr"></span></h3>
+            <form class="dash-b-form" id="dash-b-form" role="search">
+              <label class="sr-only" for="dash-b-input">Region B: city or ocean region</label>
+              <input id="dash-b-input" list="dash-places" autocomplete="off" value="San Diego">
+              <button type="submit" aria-label="Search for Region B" title="Search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+              </button>
+            </form>
+          </div>
+          <p class="dash-msg" id="dash-b-msg" aria-live="polite"></p>
+          <p class="dash-key"><span><i class="dash-swatch is-a"></i><span id="dash-key-a"></span></span><span><i class="dash-swatch is-b"></i><span id="dash-key-b"></span></span></p>
+          <p class="dash-msg" id="dash-cmp-hidden" hidden></p>
+          <svg id="dash-cmp-chart" class="dash-chart" role="img" aria-label="Yearly temperature anomaly of Region A and Region B, 1850 to 2014"></svg>
+
+          <div class="dash-cards">
+            <div class="dash-num is-a">
+              <span class="dash-num-name" id="dash-card-a-name"></span>
+              <span class="dash-num-value"><strong id="dash-card-a-value"></strong> <span id="dash-card-a-unit"></span></span>
+              <span class="dash-num-sub" id="dash-card-a-sub"></span>
+            </div>
+            <div class="dash-num is-b">
+              <span class="dash-num-name" id="dash-card-b-name"></span>
+              <span class="dash-num-value"><strong id="dash-card-b-value"></strong> <span id="dash-card-b-unit"></span></span>
+              <span class="dash-num-sub" id="dash-card-b-sub"></span>
+            </div>
+          </div>
+          <p class="dash-sentence" id="dash-sentence" aria-live="polite"></p>
+        </div>
       </div>
-      <div class="legend"><svg id="land-legend"></svg></div>
-      <p class="note" id="land-note"></p>
-      <section class="series">
-        <div class="series-head">
-          <h3 id="land-series-title">Global land-mean temperature</h3>
-          <button id="land-clear" type="button" hidden>Back to global mean</button>
-        </div>
-        <p class="series-sub" id="land-series-sub"></p>
-        <svg id="land-series" role="img" aria-label="Annual land temperature with the fitted trend line from 1850 to the selected end year"></svg>
-        <p class="hint">Click or drag along the chart to move the map to that year · the grey line is the global land mean for comparison.</p>
-      </section>
-      <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), near-surface air temperature (<code>tas</code>), interpolated to a 1°×1° grid and masked to cells with more than 5% land and clipped to the coastline. The first trend shown is 1850–1859 (a fit needs enough years to be meaningful).</p>
     </div>
+    <p class="dash-source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), 1850–2014. Land: near-surface air temperature (<code>tas</code>) on a 1° grid. Sea: sea-surface temperature (<code>tos</code>); the globe uses the model's ~1° grid and the charts use 2° cells. Cities use their nearest land cell; ocean regions average the ocean cells in a lat/lon box. Total change is the fitted trend times the number of years.</p>
   </section>
 
   <!-- SEA INTRODUCTION -->
@@ -101,52 +168,6 @@
         <div class="step" data-step="2"><p>Mid-century: placeholder for changes in global ocean temperatures.</p></div>
         <div class="step" data-step="3"><p>After 1980: placeholder for the acceleration in ocean warming.</p></div>
       </div>
-    </div>
-  </section>
-
-  <!-- OCEAN TEMPERATURE MAP (this section was renamed sea-map so it no longer shares an id with the map canvas) -->
-  <section id="sea-map" data-nav="Map">
-    <div class="beat">
-      <h2>Where is it warming fastest?</h2>
-      <p>Move the slider to filter by trend, scrub the years, then click any cell to see its own history.</p>
-    </div>
-    <div class="viz-root" id="sea-viz">
-      <h2 class="subtitle" id="subtitle">A per-cell linear trend of annual-mean SST, fitted over 1850–2014</h2>
-      <div class="controls">
-        <button id="play" type="button" aria-label="Play">▶</button>
-        <label class="slider">
-          <span>End year <strong id="year-label">2014</strong></span>
-          <input id="year" type="range" min="1851" max="2014" step="1" value="2014">
-        </label>
-        <div class="toggle" role="radiogroup" aria-label="Units">
-          <label><input type="radio" name="mode" value="rate" checked> °C / decade</label>
-          <label><input type="radio" name="mode" value="total"> Total change (°C)</label>
-        </div>
-      </div>
-      <p class="hint">Adjust the threshold to highlight areas warming at or above that rate. Cells below it fade out; the percentage is the share of ocean area (weighted by latitude) at or above it.</p>
-      <p class="hint">Ctrl/⌘ + scroll or pinch to zoom · drag to pan · double-click or use the ⟲ button to reset</p>
-      <div class="map-wrap">
-        <canvas id="map"></canvas>
-        <svg id="map-axes"></svg>
-        <div class="zoom-controls">
-          <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
-          <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
-          <button type="button" id="zoom-reset" aria-label="Reset zoom">⟲</button>
-        </div>
-        <div id="tooltip" class="tooltip" hidden></div>
-      </div>
-      <div class="legend"><svg id="legend"></svg><span class="legend-land"><i></i> land</span></div>
-      <p class="note" id="note"></p>
-      <section class="series" id="cell-viz">
-        <div class="series-head">
-          <h2 id="series-title">Global-mean SST</h2>
-          <button id="clear-cell" type="button" hidden>Back to global mean</button>
-        </div>
-        <p class="series-sub" id="series-sub"></p>
-        <svg id="series" role="img" aria-label="Annual SST with the fitted trend line from 1850 to the selected end year"></svg>
-        <p class="hint">Click or drag along the chart to move the map to that year · click any ocean cell on the map to see its yearly SST.</p>
-      </section>
-      <p class="source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), sea-surface temperature (<code>tos</code>), on the model's native grid of about 1°×1° cells.</p>
     </div>
   </section>
 
@@ -246,7 +267,6 @@
   </section>
 
   <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
-  <script src="js/land.js"></script>
   <script type="module" src="js/main.js"></script>
   <script type="module">
   import { initCompare } from "./js/compare-regions.js";
