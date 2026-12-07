@@ -418,11 +418,31 @@ function projection() {
     .clipAngle(90);
 }
 
+// The globe is a square: as big as the card allows, minus the legend under it and a
+// gutter on each side for the zoom buttons. Stacked (narrow) layout: at most 70vw.
+const GLOBE_GUTTER = 46;                   // px each side, clears the 36px buttons
+const stacked = matchMedia("(max-width: 899px)");
+
+function globeSize() {
+  const card = $("dash-globe-card"), cs = getComputedStyle(card);
+  const px = v => parseFloat(v) || 0;
+  const w = card.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight) - 2 * GLOBE_GUTTER;
+  if (stacked.matches) return Math.min(w, 0.7 * innerWidth);
+  const stage = card.querySelector(".dash-globe-stage");
+  const below = [...stage.children].filter(el => !el.classList.contains("dash-globe-box"))
+    .reduce((sum, el) => sum + el.getBoundingClientRect().height + px(getComputedStyle(el).marginTop), 0);
+  const h = card.clientHeight - px(cs.paddingTop) - px(cs.paddingBottom) - below;
+  return Math.min(w, h);
+}
+
 function resizeGlobe() {
-  const box = globe.canvas.parentElement;
-  const size = Math.round(box.clientWidth);
+  const size = Math.max(120, Math.floor(globeSize()));
   if (!size || size === globe.size) return;
   globe.size = size;
+  const box = globe.canvas.parentElement;
+  box.style.width = box.style.height = size + "px";
+  $("dash-legend").style.width = Math.max(size, 240) + "px";
+  globe.canvas.style.width = size + "px";
   globe.dpr = devicePixelRatio || 1;
   globe.canvas.width = Math.round(size * globe.dpr);
   globe.canvas.height = Math.round(size * globe.dpr);
@@ -616,7 +636,9 @@ function setupGlobe() {
     if (globe.visible) globe.dirty = true;
   }).observe(globe.canvas);
 
-  new ResizeObserver(() => { resizeGlobe(); renderCharts(); }).observe(globe.canvas.parentElement);
+  new ResizeObserver(() => resizeGlobe()).observe($("dash-globe-card"));
+  stacked.addEventListener("change", () => resizeGlobe());
+  document.fonts?.ready.then(() => { resizeGlobe(); renderLegend(); renderCharts(); });
   new ResizeObserver(() => renderLegend()).observe($("dash-legend"));
   const chartObserver = new ResizeObserver(() => renderCharts());
   for (const id of ["dash-a-chart", "dash-cmp-chart"]) chartObserver.observe(document.getElementById(id));
@@ -642,7 +664,7 @@ function clickGlobe(x, y) {
 function renderLegend() {
   const svg = d3.select("#dash-legend");
   svg.selectAll("*").remove();
-  const w = svg.node().clientWidth, barH = 12, L = limits(), color = colorScale();
+  const w = svg.node().clientWidth, barH = 8, L = limits(), color = colorScale();
   if (!w) return;
   const id = "dash-legend-grad";
   const grad = svg.append("defs").append("linearGradient").attr("id", id);
@@ -651,10 +673,10 @@ function renderLegend() {
   svg.append("rect").attr("width", w).attr("height", barH).attr("rx", 3).attr("fill", `url(#${id})`);
   const x = d3.scaleLinear([-L, L], [0, w]), ticks = [-L, -L / 2, 0, L / 2, L], fmt = d3.format("+.2~f");
   svg.append("g").selectAll("text").data(ticks).join("text")
-    .attr("x", d => x(d)).attr("y", barH + 15)
+    .attr("x", d => x(d)).attr("y", barH + 13)
     .attr("text-anchor", (d, i) => (i === 0 ? "start" : i === 4 ? "end" : "middle"))
     .text((d, i) => (i === 0 ? "≤ " : i === 4 ? "≥ " : "") + (d === 0 ? "0" : fmt(d)));
-  svg.append("text").attr("class", "dash-legend-title").attr("x", 0).attr("y", barH + 34)
+  svg.append("text").attr("class", "dash-legend-title").attr("x", 0).attr("y", barH + 28)
     .text(state.mode === "rate"
       ? `Warming trend, ${FIRST}–${state.year} (°C per decade)`
       : `Total change implied by the trend, ${FIRST}–${state.year} (°C)`);
@@ -666,6 +688,7 @@ function renderLegend() {
   const n = state.year - FIRST + 1;
   if (n >= 2 && n < NOISY_WINDOW) notes.push(`Only ${n} years in this fit, so most of the color is year-to-year noise.`);
   $("dash-globe-note").textContent = notes.join(" ");
+  $("dash-globe-note").title = notes.join(" ");          // the line is cut with "…" when long
 }
 
 
@@ -673,20 +696,21 @@ function renderLegend() {
 // Charts
 // --------------------------------------------------
 
-const CM = { top: 34, right: 18, bottom: 40, left: 52 };
+const CM = { top: 22, right: 16, bottom: 22, left: 44 };
+const X_TICKS = [1860, 1900, 1940, 1980, 2014];
 
 function chartFrame(svgId, series) {
   const svg = d3.select(svgId);
   svg.selectAll("*").remove();
-  const W = svg.node().clientWidth, H = svg.node().clientHeight;
+  const W = svg.node().clientWidth, H = Math.max(svg.node().clientHeight, CM.top + CM.bottom + 20);
   const iw = W - CM.left - CM.right, ih = H - CM.top - CM.bottom;
   const x = d3.scaleLinear([FIRST, LAST], [0, iw]);
   const y = d3.scaleLinear(d3.extent([...series.flat(), 0]), [ih, 0]).nice();
   const g = svg.append("g").attr("transform", `translate(${CM.left},${CM.top})`);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
-    .call(d3.axisBottom(x).ticks(iw < 360 ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
+    .call(d3.axisBottom(x).tickValues(X_TICKS).tickFormat(d3.format("d")).tickSizeOuter(0));
   g.append("g").attr("class", "axis")
-    .call(d3.axisLeft(y).ticks(5).tickFormat(d3.format("+.1~f")).tickSizeOuter(0));
+    .call(d3.axisLeft(y).ticks(3).tickFormat(d3.format("+.1~f")).tickSizeOuter(0));
   return { svg, g, x, y, iw, ih };
 }
 
@@ -748,8 +772,6 @@ function renderCompare() {
   lines.forEach(([p, col, cls]) => splitLine(g, x, y, p.anom, col, cls));
   g.append("text").attr("class", "dash-ylabel").attr("x", -CM.left).attr("y", -CM.top + 4).attr("dy", "0.7em")
     .text("Temp (°C vs 1850–1900)");
-  g.append("text").attr("class", "dash-xlabel").attr("x", iw / 2).attr("y", ih + 34).attr("text-anchor", "middle")
-    .text("Time");
 
   $("dash-key-a").textContent = a.label;
   $("dash-key-b").textContent = b.label;
@@ -765,21 +787,23 @@ function renderCards() {
   const period = `${FIRST}–${year}`;
   const va = measure(a.values, year), vb = measure(b.values, year);
 
+  // Value chips in the comparison legend, e.g. "━ San Diego +0.012 °C/dec"
+  const shortUnit = state.mode === "rate" ? "°C/dec" : "°C";
   [["a", a, va], ["b", b, vb]].forEach(([k, p, v]) => {
-    $(`dash-card-${k}-name`).textContent = p.label;
-    $(`dash-card-${k}-value`).textContent = shown(p) && Number.isFinite(v) ? m.fmt(v) : "–";
-    $(`dash-card-${k}-unit`).textContent = shown(p) && Number.isFinite(v) ? m.unit : "";
-    $(`dash-card-${k}-sub`).textContent = !shown(p) ? "Layer turned off"
-      : state.mode === "rate" ? `Trend, ${period}` : `Trend × years, ${period}`;
+    const ok = shown(p) && Number.isFinite(v);
+    $(`dash-card-${k}-value`).textContent = ok ? m.fmt(v) : "–";
+    $(`dash-card-${k}-unit`).textContent = ok ? shortUnit : "";
+    $(`dash-card-${k}-value`).parentElement.title = !shown(p) ? "Layer turned off"
+      : `${p.label}: ${ok ? `${m.fmt(v)} ${m.unit}` : "–"} (${state.mode === "rate" ? "trend" : "trend × years"}, ${period})`;
   });
 
   const out = $("dash-sentence");
   if (!shown(a) || !shown(b)) {
-    out.textContent = "Turn on both layers to compare these two regions.";
+    out.textContent = out.title = "Turn on both layers to compare these two regions.";
     return;
   }
   if (!Number.isFinite(va) || !Number.isFinite(vb)) {
-    out.textContent = "Move the End year past 1850 to compare.";
+    out.textContent = out.title = "Move the End year past 1850 to compare.";
     return;
   }
   const [hi, lo, cHi, cLo] = va >= vb ? [a, b, COLOR_A, COLOR_B] : [b, a, COLOR_B, COLOR_A];
@@ -789,6 +813,7 @@ function renderCards() {
   out.replaceChildren();
   const name = (p, c) => Object.assign(document.createElement("strong"), { textContent: p.label, style: `color:${c}` });
   out.append(name(hi, cHi), ` warmed ${amount} more than `, name(lo, cLo), ` ${when}.`);
+  out.title = out.textContent;                            // one line, cut with "…" if it overflows
 }
 
 function renderCharts() {

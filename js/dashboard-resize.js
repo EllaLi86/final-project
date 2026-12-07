@@ -11,6 +11,8 @@
   el.addEventListener('dblclick',()=>set(initial));
   el.addEventListener('keydown',e=>{const d={ArrowLeft:-2,ArrowUp:-2,ArrowRight:2,ArrowDown:2}[e.key];if(d!==undefined){e.preventDefault();set(value+d);}else if(e.key==='Home'||e.key==='End'){e.preventDefault();set(e.key==='Home'?30:70);}else if(e.key==='Enter'){e.preventDefault();set(initial);}});
  }
- bind(dash.querySelector('.dash-divider-x'),500/11,v=>{dash.style.setProperty('--dash-split',v+'fr');dash.style.setProperty('--dash-rest',(100-v)+'fr');},d=>100*d/Math.max(1,dash.clientWidth-16),e=>e.clientX);
- bind(dash.querySelector('.dash-divider-y'),50,v=>{dash.style.setProperty('--dash-top-height',5*v+'px');dash.style.setProperty('--dash-bottom-height',5*(100-v)+'px');},d=>d/5,e=>e.clientY);
+ bind(dash.querySelector('.dash-divider-x'),100/2.25,v=>{dash.style.setProperty('--dash-split',v+'fr');dash.style.setProperty('--dash-rest',(100-v)+'fr');},d=>100*d/Math.max(1,dash.clientWidth-16),e=>e.clientX);
+ // Rows share the right column's height as fractions, so the dashboard still fits one screen.
+ const right=dash.querySelector('.dash-right');
+ bind(dash.querySelector('.dash-divider-y'),50,v=>{dash.style.setProperty('--dash-top',v+'fr');dash.style.setProperty('--dash-bottom',(100-v)+'fr');},d=>100*d/Math.max(1,right.clientHeight-12),e=>e.clientY);
 })();

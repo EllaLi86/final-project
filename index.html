@@ -17,16 +17,12 @@
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <style>
     /* Top navigation only */
-    .story-nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:64px;padding:12px var(--page-margin);background:color-mix(in srgb,var(--bg) 88%,white);border-bottom:1px solid var(--line);backdrop-filter:blur(18px);font-family:var(--font-display)}
+    .story-nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:center;gap:1.5rem;min-height:64px;padding:12px var(--page-margin);background:color-mix(in srgb,var(--bg) 88%,white);border-bottom:1px solid var(--line);backdrop-filter:blur(18px);font-family:var(--font-display)}
     .story-nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
-    .story-nav .story-brand{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.12em}
-    .story-nav .story-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--cold);border-radius:50%;color:var(--cold);font-size:14px}
     .story-nav nav{display:flex;align-items:center;gap:clamp(12px,2vw,28px);overflow-x:auto;min-width:0;padding:4px}
     .story-nav nav a{font-size:13px;color:var(--muted)}
     .story-nav nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-    .story-nav .story-kicker{font-size:10px;letter-spacing:.12em;white-space:nowrap;color:var(--muted)}
     section[data-nav]{scroll-margin-top:72px}
-    @media(max-width:900px){.story-nav .story-kicker{display:none}}
     @media(max-width:600px){.story-nav{flex-wrap:wrap;gap:4px;padding:10px 16px}.story-nav nav{width:100%;gap:18px}section[data-nav]{scroll-margin-top:110px}}
   </style>
 </head>
@@ -35,7 +31,6 @@
   <nav class="rail" aria-label="Sections"><div class="rail-track"><i class="rail-cover" id="rail-cover"></i></div></nav>
 
   <header class="story-nav">
-    <a class="story-brand" href="#intro"><span class="story-mark" aria-hidden="true">O</span> THE OCEAN EFFECT</a>
     <nav aria-label="Main navigation">
       <a href="#dashboard">Explore</a>
       <a href="#sea">Ocean heat</a>
@@ -46,7 +41,6 @@
       <a href="#impacts">Impacts</a>
       <a href="#credits">Credits</a>
     </nav>
-    <span class="story-kicker">DSC 106 · CLIMATE STORY</span>
   </header>
 
   <!-- INTRO -->
@@ -74,82 +68,91 @@
     </a>
   </section>
 
-  <!-- LAND + SEA DASHBOARD (replaces the separate land map and ocean map) -->
-  <section id="dashboard" data-nav="Land &amp; Sea">
+  <!-- LAND + SEA DASHBOARD (replaces the separate land map and ocean map).
+       The intro sits just above it, so the dashboard itself fits exactly one screen. -->
+  <section class="dash-intro">
     <div class="beat">
       <h2>We know it's been getting hot on land...</h2>
       <p>Land heats up faster than the ocean, so it is where many of us notice warming first. Spin the globe, pick any city or ocean region, and compare how much each one has warmed.</p>
     </div>
+  </section>
 
+  <section id="dashboard" data-nav="Land &amp; Sea">
     <div class="dash" id="dash">
-      <!-- Left: globe and controls -->
-      <div class="dash-card dash-left">
-        <div class="dash-globe-box">
-          <canvas id="dash-globe" tabindex="0" role="img" aria-label="Globe colored by warming trend"></canvas>
-          <div class="dash-globe-btns">
-            <button type="button" id="dash-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
-            <button type="button" id="dash-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
-            <button type="button" id="dash-reset" aria-label="Reset view" title="Reset view">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H3.5A9 9 0 1 0 12 3V0L7.5 4 12 8z"/></svg>
-            </button>
-            <button type="button" id="dash-spin" aria-label="Pause spinning" title="Pause spinning">
-              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z"/></svg>
-            </button>
-          </div>
+      <!-- Row 1: one control bar -->
+      <div class="dash-bar">
+        <button type="button" id="dash-play" class="dash-play dash-circle" aria-label="Play years 1850 to 2014">
+          <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+          <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+        </button>
+        <div class="dash-slider">
+          <label for="dash-year">End year <strong id="dash-year-label">2014</strong></label>
+          <input id="dash-year" type="range" min="1850" max="2014" step="1" value="2014">
         </div>
-        <svg id="dash-legend" class="dash-legend" aria-hidden="true"></svg>
-        <p class="dash-note" id="dash-globe-note"></p>
-        <p class="dash-hint">Drag or use the arrow keys to rotate. Click a spot to make it Region A.</p>
 
-        <div class="dash-controls">
-          <div class="dash-year-row">
-            <button type="button" id="dash-play" class="dash-play" aria-label="Play years 1850 to 2014">
-              <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-              <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
-            </button>
-            <label class="dash-slider" for="dash-year">
-              <span>End year <strong id="dash-year-label">2014</strong></span>
-              <input id="dash-year" type="range" min="1850" max="2014" step="1" value="2014">
-            </label>
+        <div class="dash-group" role="radiogroup" aria-labelledby="dash-mode-label">
+          <span class="dash-group-label" id="dash-mode-label">Measure</span>
+          <label><input type="radio" name="dash-mode" value="rate" checked> °C/decade</label>
+          <label><input type="radio" name="dash-mode" value="total"> Total change</label>
+        </div>
+
+        <div class="dash-group" role="group" aria-labelledby="dash-layers-label">
+          <span class="dash-group-label" id="dash-layers-label">Show</span>
+          <label><input type="checkbox" id="dash-show-sea" checked> Sea</label>
+          <label><input type="checkbox" id="dash-show-land" checked> Land</label>
+        </div>
+
+        <form class="dash-search" id="dash-a-form" role="search">
+          <label for="dash-a-input">Find a city or ocean region</label>
+          <input id="dash-a-input" list="dash-places" autocomplete="off" placeholder="e.g. Tokyo, Niño 3.4">
+          <button type="submit" class="dash-circle" aria-label="Search for Region A" title="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+          </button>
+          <p class="dash-msg dash-pop" id="dash-a-msg" aria-live="polite"></p>
+        </form>
+        <datalist id="dash-places"></datalist>
+      </div>
+
+      <!-- Row 2 left: the globe -->
+      <div class="dash-card dash-left" id="dash-globe-card">
+        <button type="button" class="dash-info" aria-label="How to use the globe" aria-describedby="dash-hint">i</button>
+        <p class="dash-tip" id="dash-hint" role="tooltip">Drag or use the arrow keys to rotate. Click a spot to make it Region A.</p>
+        <div class="dash-globe-btns">
+          <button type="button" id="dash-zoom-in" aria-label="Zoom in" title="Zoom in">+</button>
+          <button type="button" id="dash-zoom-out" aria-label="Zoom out" title="Zoom out">&minus;</button>
+          <button type="button" id="dash-reset" aria-label="Reset view" title="Reset view">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5a7 7 0 1 1-6.3 4H3.5A9 9 0 1 0 12 3V0L7.5 4 12 8z"/></svg>
+          </button>
+          <button type="button" id="dash-spin" aria-label="Pause spinning" title="Pause spinning">
+            <svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+            <svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M8 5v14l11-7z"/></svg>
+          </button>
+        </div>
+        <div class="dash-globe-stage">
+          <div class="dash-globe-box">
+            <canvas id="dash-globe" tabindex="0" role="img" aria-label="Globe colored by warming trend"></canvas>
           </div>
-
-          <fieldset class="dash-toggle">
-            <legend>Measure</legend>
-            <label><input type="radio" name="dash-mode" value="rate" checked> °C / decade</label>
-            <label><input type="radio" name="dash-mode" value="total"> Total change</label>
-          </fieldset>
-
-          <form class="dash-search" id="dash-a-form" role="search">
-            <label for="dash-a-input">Find a city or ocean region</label>
-            <div class="dash-search-row">
-              <input id="dash-a-input" list="dash-places" autocomplete="off" placeholder="e.g. Tokyo or Niño 3.4">
-              <button type="submit">Search</button>
-            </div>
-            <p class="dash-msg" id="dash-a-msg" aria-live="polite"></p>
-          </form>
-          <datalist id="dash-places"></datalist>
-
-          <fieldset class="dash-layers">
-            <legend>Layers</legend>
-            <label><input type="checkbox" id="dash-show-sea" checked> Show sea temperature</label>
-            <label><input type="checkbox" id="dash-show-land" checked> Show land temperature</label>
-          </fieldset>
+          <svg id="dash-legend" class="dash-legend" aria-hidden="true"></svg>
+          <p class="dash-note" id="dash-globe-note"></p>
         </div>
       </div>
 
-      <div class="dash-divider dash-divider-x" tabindex="0" role="separator" aria-label="Resize globe and charts" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="45" title="Drag to resize; double-click to reset"></div>
-      <!-- Right: charts -->
+      <div class="dash-divider dash-divider-x" tabindex="0" role="separator" aria-label="Resize globe and charts" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="44" title="Drag to resize; double-click to reset"></div>
+
+      <!-- Row 2 right: two charts -->
       <div class="dash-right">
-        <div class="dash-card">
-          <h3 id="dash-a-title">Region A</h3>
-          <p class="dash-key" id="dash-a-legend"><span><i class="dash-swatch is-a"></i><span id="dash-a-legend-label"></span></span><span><i class="dash-swatch is-ref"></i>1850–1900 average</span></p>
+        <div class="dash-card dash-chart-card">
+          <div class="dash-chart-head">
+            <h3 id="dash-a-title">Region A</h3>
+            <p class="dash-key" id="dash-a-legend"><span><i class="dash-swatch is-a"></i><span id="dash-a-legend-label"></span></span><span><i class="dash-swatch is-ref"></i>1850–1900 average</span></p>
+          </div>
           <p class="dash-msg" id="dash-a-hidden" hidden></p>
           <svg id="dash-a-chart" class="dash-chart" role="img" aria-label="Yearly temperature anomaly for Region A, 1850 to 2014"></svg>
         </div>
 
         <div class="dash-divider dash-divider-y" tabindex="0" role="separator" aria-label="Resize temperature charts" aria-orientation="horizontal" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50" title="Drag to resize; double-click to reset"></div>
-        <div class="dash-card">
+
+        <div class="dash-card dash-chart-card">
           <div class="dash-cmp-head">
             <h3>Comparing <span id="dash-cmp-a"></span> and<span class="sr-only" id="dash-cmp-b-sr"></span></h3>
             <form class="dash-b-form" id="dash-b-form" role="search">
@@ -158,31 +161,25 @@
               <button type="submit" aria-label="Search for Region B" title="Search">
                 <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
               </button>
+              <p class="dash-msg dash-pop" id="dash-b-msg" aria-live="polite"></p>
             </form>
           </div>
-          <p class="dash-msg" id="dash-b-msg" aria-live="polite"></p>
-          <p class="dash-key"><span><i class="dash-swatch is-a"></i><span id="dash-key-a"></span></span><span><i class="dash-swatch is-b"></i><span id="dash-key-b"></span></span></p>
+          <!-- Legend line with the value for each region -->
+          <p class="dash-key dash-chips">
+            <span class="dash-chip is-a"><i class="dash-swatch is-a"></i><span id="dash-key-a"></span> <strong id="dash-card-a-value"></strong> <span id="dash-card-a-unit"></span></span>
+            <span class="dash-chip is-b"><i class="dash-swatch is-b"></i><span id="dash-key-b"></span> <strong id="dash-card-b-value"></strong> <span id="dash-card-b-unit"></span></span>
+          </p>
           <p class="dash-msg" id="dash-cmp-hidden" hidden></p>
           <svg id="dash-cmp-chart" class="dash-chart" role="img" aria-label="Yearly temperature anomaly of Region A and Region B, 1850 to 2014"></svg>
-
-          <div class="dash-cards">
-            <div class="dash-num is-a">
-              <span class="dash-num-name" id="dash-card-a-name"></span>
-              <span class="dash-num-value"><strong id="dash-card-a-value"></strong> <span id="dash-card-a-unit"></span></span>
-              <span class="dash-num-sub" id="dash-card-a-sub"></span>
-            </div>
-            <div class="dash-num is-b">
-              <span class="dash-num-name" id="dash-card-b-name"></span>
-              <span class="dash-num-value"><strong id="dash-card-b-value"></strong> <span id="dash-card-b-unit"></span></span>
-              <span class="dash-num-sub" id="dash-card-b-sub"></span>
-            </div>
-          </div>
           <p class="dash-sentence" id="dash-sentence" aria-live="polite"></p>
         </div>
       </div>
     </div>
-    <p class="dash-source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), 1850–2014. Land: near-surface air temperature (<code>tas</code>) on a 1° grid. Sea: sea-surface temperature (<code>tos</code>); the globe uses the model's ~1° grid and the charts use 2° cells. Cities use their nearest land cell; ocean regions average the ocean cells in a lat/lon box. Total change is the fitted trend times the number of years.</p>
   </section>
+
+  <div class="dash-source-wrap">
+    <p class="dash-source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), 1850–2014. Land: near-surface air temperature (<code>tas</code>) on a 1° grid. Sea: sea-surface temperature (<code>tos</code>); the globe uses the model's ~1° grid and the charts use 2° cells. Cities use their nearest land cell; ocean regions average the ocean cells in a lat/lon box. Total change is the fitted trend times the number of years.</p>
+  </div>
 
   <!-- SEA INTRODUCTION -->
   <section id="sea" data-nav="Sea">

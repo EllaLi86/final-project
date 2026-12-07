@@ -1,6 +1,6 @@
 /* ========================================
    LAND + SEA DASHBOARD
-   Globe and controls on the left, charts on the right.
+   One screen: a control bar on top, the globe on the left, two charts on the right.
    ======================================== */
 
 #dashboard {
@@ -11,37 +11,48 @@
   --dash-a: #1e7a46;
   --dash-b: #1d4ed8;
   --dash-ref: #c8321f;
+
+  /* Exactly the screen under the sticky nav (--nav-h is set from the nav in main.js) */
+  box-sizing: border-box;
+  height: calc(100svh - var(--nav-h, 64px));
+  padding: 14px;
+  scroll-margin-top: var(--nav-h, 64px);
 }
+
+/* The heading above the dashboard and the data note below it */
+.dash-intro { padding-bottom: 1rem; }
+.dash-intro .beat { margin-bottom: 0; }
+
+.dash-source-wrap { padding: 0.5rem var(--page-margin) 2rem; }
 
 .dash {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 1.25rem;
-  align-items: start;
-  max-width: var(--wide);
+  grid-template-rows: auto minmax(0, 1fr);
+  /* globe | divider | charts. The 12px divider column is the gap between them. */
+  grid-template-columns: minmax(0, var(--dash-split, 1fr)) 12px minmax(0, var(--dash-rest, 1.25fr));
+  row-gap: 12px;
+  height: 100%;
+  max-width: 1440px;
   margin: 0 auto;
   color: var(--dash-ink);
-  font: 1rem/1.5 var(--font-display);
+  font: 15px/1.4 var(--font-display);
 }
 
+.dash > * { min-height: 0; min-width: 0; }
+
 .dash-card {
+  box-sizing: border-box;
   min-width: 0;
-  padding: clamp(1rem, 2vw, 1.5rem);
+  min-height: 0;
+  padding: 14px 16px;
   background: #fff;
   border: 1px solid var(--dash-border);
   border-radius: 16px;
 }
 
-.dash-right {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
 .dash h3 {
-  margin: 0 0 0.4rem;
-  font: 700 var(--graph-title-size)/1.2 var(--font-display);
+  margin: 0;
+  font: 700 clamp(18px, 1.6vw, 24px)/1.2 var(--font-display);
   letter-spacing: -0.01em;
   color: var(--dash-ink);
 }
@@ -58,18 +69,16 @@
   border: 0;
 }
 
-/* Shared control look */
+/* ---------- shared control look ---------- */
 .dash button,
-.dash input[type="text"],
-.dash input:not([type]),
 .dash input[list] {
   font: inherit;
   color: var(--dash-ink);
 }
 
 .dash button {
-  min-width: 44px;
-  min-height: 44px;
+  min-width: 40px;
+  min-height: 40px;
   padding: 0 0.9rem;
   border: 1px solid var(--dash-ink);
   border-radius: 999px;
@@ -99,24 +108,146 @@
 }
 
 .dash input[list] {
-  min-height: 44px;
+  box-sizing: border-box;
+  height: 40px;
   min-width: 0;
-  padding: 0 0.8rem;
+  padding: 0 0.75rem;
   border: 1px solid var(--dash-border);
   border-radius: 10px;
   background: #fff;
 }
 
-/* ---------- globe ---------- */
+.dash-circle {
+  width: 40px;
+  height: 40px;
+  padding: 0 !important;
+  flex: none;
+}
+
+/* ---------- row 1: control bar ---------- */
+.dash-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  box-sizing: border-box;
+  min-height: 56px;
+  padding: 7px 14px;
+  background: #fff;
+  border: 1px solid var(--dash-border);
+  border-radius: 16px;
+  font-size: 14px;
+}
+
+.dash-slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1 1 200px;
+  min-width: 180px;
+  margin-left: -12px;               /* sits close to the play button */
+}
+
+.dash-slider label { white-space: nowrap; }
+.dash-slider strong { font-variant-numeric: tabular-nums; }
+
+.dash-slider input {
+  flex: 1;
+  min-width: 80px;
+  height: 40px;
+  margin: 0;
+  accent-color: var(--dash-ink);
+}
+
+.dash-group {
+  display: flex;
+  align-items: center;
+  gap: 4px 14px;
+}
+
+.dash-group-label {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--dash-muted);
+}
+
+.dash-group label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.dash-group input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--dash-ink);
+}
+
+.dash-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.dash-search label { white-space: nowrap; }
+.dash-search input { flex: 1; width: 0; min-width: 110px; }
+
+/* Search messages float under their input, so they never push the layout */
+.dash-msg {
+  font-size: 12px;
+  color: #8a2a1b;
+}
+
+.dash-msg:empty { display: none; }
+
+.dash-pop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  max-width: 320px;
+  padding: 6px 10px;
+  background: #fff;
+  border: 1px solid var(--dash-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(20, 33, 43, 0.12);
+}
+
+/* ---------- row 2 left: globe ---------- */
+.dash-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.dash-globe-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Sized to a square by resizeGlobe() in dashboard.js */
 .dash-globe-box {
   position: relative;
-  width: 100%;
-  aspect-ratio: 1;
+  flex: none;
 }
 
 #dash-globe {
   display: block;
-  width: 100%;
   cursor: grab;
   touch-action: pan-y;           /* vertical swipes still scroll the page */
   border-radius: 50%;
@@ -124,27 +255,71 @@
 
 #dash-globe:active { cursor: grabbing; }
 
+/* Zoom, reset, spin: stacked in the card's top-right, outside the globe */
 .dash-globe-btns {
   position: absolute;
-  top: 0;
-  right: 0;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .dash-globe-btns button {
-  width: 44px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
   padding: 0;
-  font-size: 1.3rem;
+  font-size: 1.2rem;
   line-height: 1;
+}
+
+.dash-globe-btns button svg { width: 18px; height: 18px; }
+
+/* The rotate hint: an (i) button with a tooltip */
+.dash-info {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+  width: 36px;
+  min-width: 36px !important;
+  height: 36px;
+  min-height: 36px !important;
+  padding: 0 !important;
+  font: italic 700 16px/1 var(--font-body) !important;
+}
+
+.dash-tip {
+  position: absolute;
+  top: 50px;
+  left: 8px;
+  z-index: 3;
+  max-width: 240px;
+  padding: 8px 10px;
+  font-size: 13px;
+  background: var(--dash-ink);
+  color: #fff;
+  border-radius: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+}
+
+.dash-info:hover + .dash-tip,
+.dash-info:focus + .dash-tip {
+  opacity: 1;
+  visibility: visible;
 }
 
 .dash-legend {
   display: block;
-  width: 100%;
-  height: 54px;
-  margin-top: 0.75rem;
+  flex: none;
+  max-width: 100%;
+  height: 40px;
+  margin-top: 8px;
   overflow: visible;
 }
 
@@ -153,110 +328,49 @@
   fill: var(--dash-muted);
 }
 
-.dash-legend .dash-legend-title { font-size: 12px; fill: var(--dash-ink); }
+.dash-legend .dash-legend-title { font-size: 11px; fill: var(--dash-ink); font-weight: 600; }
 
-.dash-note,
-.dash-hint {
-  font-size: 0.85rem;
+/* One line; always reserves its space so the globe doesn't jump */
+.dash-note {
+  flex: none;
+  max-width: 100%;
+  height: 16px;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--dash-muted);
 }
 
-.dash-note:empty { display: none; }
-.dash-hint { margin-top: 0.25rem !important; }
-
-/* ---------- controls under the globe ---------- */
-.dash-controls {
+/* ---------- row 2 right: two charts ---------- */
+.dash-right {
   display: grid;
-  gap: 1rem;
-  margin-top: 1.1rem;
-  padding-top: 1.1rem;
-  border-top: 1px solid var(--dash-border);
+  grid-template-rows: minmax(0, var(--dash-top, 1fr)) 12px minmax(0, var(--dash-bottom, 1fr));
+  min-height: 0;
 }
 
-.dash-year-row {
+.dash-chart-card {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  gap: 6px;
+  overflow: hidden;
 }
 
-.dash-play { width: 44px; padding: 0 !important; flex: none; }
-
-.dash-slider {
-  display: grid;
-  flex: 1;
-  gap: 0.2rem;
-  font-size: 0.9rem;
-}
-
-.dash-slider strong { font-variant-numeric: tabular-nums; }
-
-.dash-slider input {
-  width: 100%;
-  min-height: 28px;
-  accent-color: var(--dash-ink);
-}
-
-.dash fieldset {
+.dash-chart-head {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 16px;
 }
 
-.dash legend {
-  width: 100%;
-  margin-bottom: 0.2rem;
-  padding: 0;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--dash-muted);
-}
-
-.dash fieldset label {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  min-height: 44px;
-  cursor: pointer;
-}
-
-.dash fieldset input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  accent-color: var(--dash-ink);
-}
-
-.dash-search > label {
-  display: block;
-  margin-bottom: 0.3rem;
-  font-weight: 500;
-}
-
-.dash-search-row {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.dash-search-row input { flex: 1; }
-
-.dash-msg {
-  margin-top: 0.35rem !important;
-  font-size: 0.85rem;
-  color: #8a2a1b;
-}
-
-.dash-msg:empty { display: none; }
-
-/* ---------- charts ---------- */
 .dash-chart {
   display: block;
+  flex: 1 1 0;
   width: 100%;
-  height: 250px;
+  min-height: 0;
   overflow: visible;
 }
 
@@ -293,8 +407,7 @@
   fill: var(--dash-ink);
 }
 
-.dash-ylabel,
-.dash-xlabel {
+.dash-ylabel {
   font: 600 11px var(--font-display);
   fill: var(--dash-muted);
 }
@@ -303,8 +416,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.35rem 1rem;
-  font-size: 0.85rem;
+  gap: 2px 16px;
+  font-size: 12px;
   color: var(--dash-muted);
 }
 
@@ -315,9 +428,9 @@
 
 .dash-swatch {
   display: inline-block;
-  width: 22px;
+  width: 20px;
   height: 0;
-  margin-right: 0.4rem;
+  margin-right: 6px;
   vertical-align: middle;
   border-top: 3px solid;
 }
@@ -326,107 +439,118 @@
 .dash-swatch.is-b { border-color: var(--dash-b); }
 .dash-swatch.is-ref { border-top: 2px dashed var(--dash-ref); }
 
+/* Value chips: "━ Niño 3.4 +0.031 °C/dec" */
+.dash-chips { font-size: 13px; }
+.dash-chip strong { color: var(--dash-ink); font-variant-numeric: tabular-nums; }
+.dash-chip.is-a > span:first-of-type { color: var(--dash-a); font-weight: 700; }
+.dash-chip.is-b > span:first-of-type { color: var(--dash-b); font-weight: 700; }
+
 /* Comparison header: "Comparing A and [input] [search]" */
 .dash-cmp-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.4rem;
+  gap: 4px 8px;
 }
 
-.dash-cmp-head h3 { margin: 0; }
-
 .dash-b-form {
+  position: relative;
   display: flex;
-  gap: 0.4rem;
+  gap: 6px;
+  min-width: 0;
 }
 
 .dash-b-form input[list] {
   width: 11rem;
+  height: 36px;
+  min-width: 0;
   color: var(--dash-b);
   font-weight: 700;
 }
 
-.dash-b-form button { width: 44px; padding: 0; }
-
-/* Number cards */
-.dash-cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.75rem;
-  margin-top: 1rem;
+.dash-b-form button {
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
 }
 
-.dash-num {
-  display: grid;
-  gap: 0.1rem;
-  padding: 0.75rem 0.9rem;
-  border: 1px solid var(--dash-border);
-  border-left-width: 4px;
-  border-radius: 12px;
-}
+.dash-b-form .dash-pop { left: 0; right: auto; }
 
-.dash-num.is-a { border-left-color: var(--dash-a); }
-.dash-num.is-b { border-left-color: var(--dash-b); }
-
-.dash-num-name { font-weight: 700; font-size: 0.9rem; }
-.dash-num.is-a .dash-num-name { color: var(--dash-a); }
-.dash-num.is-b .dash-num-name { color: var(--dash-b); }
-
-.dash-num-value { font-size: 0.9rem; color: var(--dash-muted); }
-
-.dash-num-value strong {
-  font-size: 1.6rem;
-  color: var(--dash-ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.dash-num-sub { font-size: 0.8rem; color: var(--dash-muted); }
-
+/* The summary: one line at the bottom, cut with "…" if it doesn't fit */
 .dash-sentence {
-  margin-top: 1rem !important;
-  font: 1.15rem/1.5 var(--font-body);
+  flex: none;
+  overflow: hidden;
+  font: 15px/1.4 var(--font-body);
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--dash-ink);
 }
 
 .dash-source {
-  max-width: var(--wide);
-  margin: 1rem auto 0;
+  max-width: 1440px;
+  margin: 0 auto;
   font: 0.85rem/1.5 var(--font-display);
   color: var(--muted);
 }
 
-/* ---------- stack under 900px: globe first ---------- */
+/* ---------- resizable panels (desktop only) ---------- */
+.dash-divider { display: none; }
+
+@media (min-width: 900px) {
+  #dashboard { padding-right: 56px; }          /* clears the fixed thermometer rail */
+  .dash-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+    user-select: none;
+    border-radius: 8px;
+  }
+  .dash-divider::after { content: ""; background: var(--dash-muted); opacity: 0.35; border-radius: 4px; }
+  .dash-divider:hover::after,
+  .dash-divider:focus-visible::after { opacity: 1; }
+  .dash-divider-x { cursor: col-resize; align-self: stretch; }
+  .dash-divider-x::after { width: 4px; height: 48px; }
+  .dash-divider-y { cursor: row-resize; }
+  .dash-divider-y::after { width: 48px; height: 4px; }
+}
+
+/* ---------- short screens: smaller type, still one screen ---------- */
+@media (min-width: 900px) and (max-height: 720px) {
+  #dashboard { padding-top: 10px; padding-bottom: 10px; }
+  .dash { row-gap: 10px; }
+  .dash-right { grid-template-rows: minmax(0, var(--dash-top, 1fr)) 10px minmax(0, var(--dash-bottom, 1fr)); }
+  .dash-bar { min-height: 52px; padding: 5px 12px; font-size: 13px; }
+  .dash-card { padding: 10px 14px; }
+  .dash-chart-card { gap: 4px; }
+  .dash h3 { font-size: clamp(16px, 1.4vw, 19px); }
+  .dash-chips { font-size: 12px; }
+  .dash-sentence { font-size: 14px; }
+}
+
+/* ---------- narrow: stack bar, globe, charts; the page scrolls normally ---------- */
 @media (max-width: 899px) {
-  .dash { grid-template-columns: minmax(0, 1fr); }
-  .dash-globe-box { max-width: 520px; margin: 0 auto; }
+  #dashboard { height: auto; padding: 12px var(--page-margin) 16px; }
+  .dash {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    height: auto;
+  }
+  .dash-right { grid-template-rows: auto; row-gap: 12px; }
+  .dash-chart { flex: none; height: 240px; }
+  .dash-globe-stage { padding: 6px 0 2px; }
+  .dash-sentence { white-space: normal; }
+  .dash-search { flex-wrap: wrap; flex-basis: 100%; }
+  .dash-search label { flex-basis: 100%; }
 }
 
 @media (max-width: 480px) {
-  .dash-cards { grid-template-columns: 1fr; }
+  .dash-bar { gap: 6px 16px; }
   .dash-b-form input[list] { width: 9rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dash button { transition: none; }
-}
-
-/* Resizable explorer panels */
-.dash-divider { display:none; }
-@media (min-width: 900px) {
- .dash { grid-template-columns:minmax(0,var(--dash-split,5fr)) 16px minmax(0,var(--dash-rest,6fr)); gap:0; }
- .dash-right { gap:0; }
- .dash-divider { display:flex; align-items:center; justify-content:center; touch-action:none; user-select:none; border-radius:8px; }
- .dash-divider::after { content:""; background:var(--dash-muted); opacity:.55; border-radius:4px; }
- .dash-divider:hover::after,.dash-divider:focus-visible::after { opacity:1; }
- .dash-divider-x { cursor:col-resize; align-self:stretch; }
- .dash-divider-x::after { width:4px; height:48px; }
- .dash-divider-y { cursor:row-resize; height:20px; }
- .dash-divider-y::after { width:48px; height:4px; }
- #dash-a-chart { height:var(--dash-top-height,250px); }
- #dash-cmp-chart { height:var(--dash-bottom-height,250px); }
- .dash-b-form { max-width:100%; min-width:0; }
- .dash-b-form input[list] { min-width:0; flex:1; }
- .dash-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); }
+  .dash button, .dash-tip { transition: none; }
 }
