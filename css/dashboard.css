@@ -499,7 +499,6 @@
 .dash-divider { display: none; }
 
 @media (min-width: 900px) {
-  #dashboard { padding-right: 56px; }          /* clears the fixed thermometer rail */
   .dash-divider {
     display: flex;
     align-items: center;

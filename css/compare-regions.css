@@ -17,7 +17,6 @@
   margin: 0 auto;
   padding: 0;
 }
-@media (min-width: 900px) { .compare { padding: 0 1rem; } }   /* keeps clear of the fixed thermometer rail */
 .compare .swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
 .compare .swatch-a { background: var(--cmp-a); }
 .compare .swatch-b { background: var(--cmp-b); }

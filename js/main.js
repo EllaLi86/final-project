@@ -1,6 +1,6 @@
 
 /*
- * Page shell: warming background, thermometer rail, stripes, and scroll events.
+ * Page shell: warming background, top nav progress, stripes, and scroll events.
  *
  * Teammates: add your module below, e.g.
  *   import { initLand } from "./js/land.js";
@@ -17,6 +17,7 @@
 import { initClimatePanels } from "./climate-panels.js";
 import { initDashboard } from "./dashboard.js";
 import { initHeroRain } from "./hero-rain.js";
+import { initNav } from "./nav.js";
 import "./impact-chain.js";
 
 
@@ -179,61 +180,18 @@ if (storyNav) {
 
 
 // --------------------------------------------------
-// Thermometer rail navigation
+// Top nav: wave progress bar and the active-section drop
+// (js/nav.js). It replaces the old thermometer rail.
 // --------------------------------------------------
 
-const sections = [
-  ...document.querySelectorAll("section[data-nav]")
-];
-
-const rail = document.querySelector(".rail");
-
-const ticks = sections.map((sec, i) => {
-  const a = document.createElement("a");
-
-  a.className = "tick";
-  a.href = `#${sec.id}`;
-
-  a.style.top =
-    `${(i / Math.max(1, sections.length - 1)) * 100}%`;
-
-  a.setAttribute(
-    "aria-label",
-    `Jump to ${sec.dataset.nav}`
-  );
-
-  a.innerHTML = `<span>${sec.dataset.nav}</span>`;
-
-  rail?.appendChild(a);
-
-  return a;
-});
-
-const tickObserver = new IntersectionObserver(es => {
-  es.forEach(e => {
-    if (e.isIntersecting) {
-      ticks.forEach((t, i) => {
-        t.classList.toggle(
-          "is-active",
-          sections[i] === e.target
-        );
-      });
-    }
-  });
-}, {
-  rootMargin: "-45% 0px -45% 0px"
-});
-
-sections.forEach(s => tickObserver.observe(s));
+const nav = storyNav ? initNav(storyNav) : null;
 
 
 // --------------------------------------------------
-// Scroll progress: page color, rail fill, and events
+// Scroll progress: page color, nav progress bar, and events
 // --------------------------------------------------
 
 const root = document.documentElement;
-const cover = document.querySelector("#rail-cover");
-const topFill = document.querySelector("#topbar-fill");
 
 const scrollies = [
   ...document.querySelectorAll(".scrolly")
@@ -259,13 +217,7 @@ function frame() {
     rgb(sample(PAGE, p, "ink"))
   );
 
-  if (cover) {
-    cover.style.height = `${(1 - p) * 100}%`;
-  }
-
-  if (topFill) {
-    topFill.style.width = `${p * 100}%`;
-  }
+  nav?.setProgress(p);
 
   // Fade out the hero's "Scroll to explore" cue once the reader starts scrolling.
   root.classList.toggle("is-scrolled", scrollY > 40);
