@@ -131,7 +131,9 @@ export function initNav(bar) {
     lockUntilScrollEnds = false;
     setActive(currentSection());
   }
-  addEventListener("scrollend", unlock);
+  // Also re-check when any scroll ends: a jump into a long stretch where no linked section
+  // crosses the middle (like the ocean → rain transition) wouldn't fire the observer.
+  addEventListener("scrollend", () => (lockUntilScrollEnds ? unlock() : setActive(currentSection())));
 
   // ---------- re-measure ----------
   // On resize, after fonts load, and when the page's height changes (charts loading).

@@ -1,0 +1,11 @@
+/* ========================================
+   OCEAN → RAIN TRANSITION (before Section 04)
+   Stage and layout: css/scroll-scene.css. Drawing: js/ocean-rain.js.
+   ======================================== */
+
+.ort-caption-1 {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(12, 47, 74, 0.6), 0 0 14px rgba(12, 47, 74, 0.35);
+}
+
+.ort-caption-2 { color: #14212b; }

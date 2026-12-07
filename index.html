@@ -14,6 +14,9 @@
   <link rel="stylesheet" href="css/sticky-steps.css">
   <link rel="stylesheet" href="css/water-cycle.css">
   <link rel="stylesheet" href="css/warming-precip.css">
+  <link rel="stylesheet" href="css/scroll-scene.css">
+  <link rel="stylesheet" href="css/ocean-rain.css">
+  <link rel="stylesheet" href="css/land-ocean.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
 </head>
 <body>
@@ -32,7 +35,7 @@
   </nav>
 
   <!-- INTRO -->
-  <section id="intro" data-nav="Intro" class="hero">
+  <section id="intro" data-nav="Intro" class="hero" data-bg="#d5e8f2" data-ink="#10222e">
     <div class="hero-text">
       <h1>The real reason behind all of this rain</h1>
       <p class="dek">Land and ocean temperatures, El Niño, and precipitation in a climate model, 1850–2014.</p>
@@ -58,14 +61,14 @@
 
   <!-- LAND + SEA DASHBOARD (replaces the separate land map and ocean map).
        The intro sits just above it, so the dashboard itself fits exactly one screen. -->
-  <section class="dash-intro">
+  <section class="dash-intro" data-bg="#d5e8f2" data-ink="#10222e">
     <div class="beat">
       <h2>We know it's been getting hot on land...</h2>
       <p>Land heats up faster than the ocean, so it is where many of us notice warming first.<br>Spin the globe, pick any city or ocean region, and compare how much each one has warmed.</p>
     </div>
   </section>
 
-  <section id="dashboard" data-nav="Land &amp; Sea">
+  <section id="dashboard" data-nav="Land &amp; Sea" data-bg="#d5e8f2" data-ink="#10222e">
     <div class="dash" id="dash">
       <!-- Row 1: one control bar -->
       <div class="dash-bar">
@@ -165,15 +168,26 @@
     </div>
   </section>
 
-  <div class="dash-source-wrap">
+  <div class="dash-source-wrap" data-bg="#d5e8f2" data-ink="#10222e">
     <p class="dash-source"><strong>Data:</strong> MIROC6 historical run (r5i1p1f1), 1850–2014. Land: near-surface air temperature (<code>tas</code>) on a 1° grid. Sea: sea-surface temperature (<code>tos</code>); the globe uses the model's ~1° grid and the charts use 2° cells. Cities use their nearest land cell; ocean regions average the ocean cells in a lat/lon box. Total change is the fitted trend times the number of years.</p>
   </div>
+
+  <!-- Transition: land → ocean (coastline pan). Scroll-scrubbed and decorative (js/land-ocean.js,
+       css/land-ocean.css, shared stage in js/scroll-scene.js). No id or data-nav, so the nav ignores it. -->
+  <section class="land-ocean-transition scroll-scene" aria-hidden="true">
+    <div class="scene-stage">
+      <canvas class="scene-canvas"></canvas>
+      <p class="scene-caption lot-caption-1">Heat builds up on land…</p>
+      <p class="scene-caption lot-caption-2">…but most of it ends up out at sea.</p>
+    </div>
+  </section>
+  <p class="sr-only">Transition: moving from land out over the ocean.</p>
 
   <!-- 02 + 03: sticky scrollytelling. Text steps on the left, a sticky visual on the right, progress dots:
        js/sticky-steps.js + css/sticky-steps.css. Below 800px each step shows its own copy of the visual (.sticky-fig).
        Charts: js/water-cycle.js (every number comes from data/water_cycle.json). -->
   <div class="sticky-group" data-sticky-steps data-label="Sections 02 and 03">
-    <section id="ocean-sky" class="sticky-section" data-nav="Water vapor">
+    <section id="ocean-sky" class="sticky-section" data-nav="Water vapor" data-bg="#dfece8" data-ink="#10222e">
       <div class="sticky-steps">
         <div class="sticky-step" data-step="02-1" data-label="02 — Your guess">
           <div class="sticky-text">
@@ -221,7 +235,18 @@
       </div>
     </section>
 
-    <section id="warm-wet" class="sticky-section" data-nav="More rain">
+    <!-- Transition: ocean → rain, between Sections 02 and 03. Scroll-scrubbed and decorative (js/ocean-rain.js, css/ocean-rain.css).
+         Not a story section: no id or data-nav, so the nav and the step tracking ignore it. -->
+    <section class="ocean-rain-transition scroll-scene" aria-hidden="true">
+      <div class="scene-stage">
+        <canvas class="scene-canvas"></canvas>
+        <p class="scene-caption ort-caption-1">Warm water evaporates…</p>
+        <p class="scene-caption ort-caption-2">…and comes back down as rain.</p>
+      </div>
+    </section>
+    <p class="sr-only">Transition: warmer ocean water evaporates and returns as rain.</p>
+
+    <section id="warm-wet" class="sticky-section" data-nav="More rain" data-bg="#c9d6df" data-ink="#10222e">
       <div class="sticky-steps">
         <div class="sticky-step" data-step="03-1" data-label="03 — More rain">
           <div class="sticky-text">
@@ -319,12 +344,13 @@
     </div>
   </div>
 
-  <section id="warming-precip-map" data-nav="Local rainfall" aria-labelledby="wp-heading">
+
+  <section id="warming-precip-map" data-nav="Local rainfall" aria-labelledby="wp-heading" data-bg="#e4ecf1" data-ink="#10222e">
     <h2 id="wp-heading">What happens to heavy rain as temperatures rise?</h2>
     <p>Loading the global rainfall map…</p>
   </section>
   <!-- METHODS (kept: the "About the data" link in the More rain section points here) -->
-  <section id="methods">
+  <section id="methods" data-bg="#e4ecf1" data-ink="#10222e">
     <div class="beat">
       <h2>Methods</h2>
       <p class="note">Global averages from one climate model run (MIROC6 historical, r5i1p1f1). Ocean temperature covers up to 63°N. “Warmer than usual” compares each year with the 30 years around it.</p>

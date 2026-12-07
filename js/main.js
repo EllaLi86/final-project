@@ -18,6 +18,8 @@ import { initClimatePanels } from "./climate-panels.js";
 import { initDashboard } from "./dashboard.js";
 import { initHeroRain } from "./hero-rain.js";
 import { initNav } from "./nav.js";
+import { initOceanRain } from "./ocean-rain.js";
+import { initLandOcean } from "./land-ocean.js";
 import "./impact-chain.js";
 
 
@@ -59,16 +61,8 @@ const rgb = c => `rgb(${c.join(",")})`;
 
 
 // --------------------------------------------------
-// Page color gradient
+// Stripe colors
 // --------------------------------------------------
-
-const PAGE = [
-  { t: 0, bg: "#d5e8f2", ink: "#10222e" },
-  { t: 0.25, bg: "#e6efe9", ink: "#14262c" },
-  { t: 0.5, bg: "#f5e3b9", ink: "#2a2216" },
-  { t: 0.75, bg: "#f3b57f", ink: "#35190f" },
-  { t: 1, bg: "#e98162", ink: "#3a0f0a" }
-];
 
 const STRIPE_RAMP = [
   { t: 0, c: "#2b6a99" },
@@ -204,15 +198,10 @@ function frame() {
     scrollY / Math.max(1, root.scrollHeight - innerHeight)
   );
 
-  root.style.setProperty(
-    "--bg",
-    rgb(sample(PAGE, p, "bg"))
-  );
+  const colors = pageColors();
 
-  root.style.setProperty(
-    "--ink",
-    rgb(sample(PAGE, p, "ink"))
-  );
+  root.style.setProperty("--bg", rgb(colors.bg));
+  root.style.setProperty("--ink", rgb(colors.ink));
 
   nav?.setProgress(p);
 
@@ -244,6 +233,58 @@ function frame() {
   });
 }
 
+// --------------------------------------------------
+// Page colors, anchored to sections
+// Each element with data-bg / data-ink sets the page colors while it
+// crosses the middle of the screen. Near the next anchor's top the
+// colors blend (from 35% of a screen before it to 15% after it).
+// Elements without colors (the transitions) are skipped.
+// --------------------------------------------------
+
+const BLEND_BEFORE = 0.35;           // share of the viewport height
+const BLEND_AFTER = 0.15;
+
+const smoothstep = t => t * t * (3 - 2 * t);
+
+const anchors = [...document.querySelectorAll("[data-bg]")].map(el => ({
+  el,
+  bg: hex(el.dataset.bg),
+  ink: hex(el.dataset.ink || "#10222e"),
+  top: 0
+}));
+
+// Page positions: measured on resize and layout changes, not on every scroll
+function measureAnchors() {
+  anchors.forEach(a => {
+    a.top = a.el.getBoundingClientRect().top + scrollY;
+  });
+  schedule();
+}
+
+function pageColors() {
+  if (!anchors.length) return { bg: hex("#d5e8f2"), ink: hex("#10222e") };
+  const y = scrollY + innerHeight / 2;               // the probe: middle of the screen
+
+  // Inside a blend zone around an anchor's top?
+  for (let k = 1; k < anchors.length; k++) {
+    const start = anchors[k].top - BLEND_BEFORE * innerHeight;
+    const end = anchors[k].top + BLEND_AFTER * innerHeight;
+    if (y >= start && y < end) {
+      const t = smoothstep((y - start) / (end - start));
+      const a = anchors[k - 1], b = anchors[k];
+      return { bg: mix(a.bg, b.bg, t), ink: mix(a.ink, b.ink, t) };
+    }
+  }
+
+  // Otherwise: the last anchor whose top is above the probe
+  let i = 0;
+  anchors.forEach((a, k) => { if (a.top <= y) i = k; });
+  return anchors[i];
+}
+
+new ResizeObserver(measureAnchors).observe(document.body);
+addEventListener("resize", measureAnchors);
+
 const schedule = () => {
   if (!queued) {
     queued = true;
@@ -257,6 +298,7 @@ addEventListener("scroll", schedule, {
 
 addEventListener("resize", schedule);
 
+anchors.forEach(a => { a.top = a.el.getBoundingClientRect().top + scrollY; });   // first measurement
 frame();
 
 
@@ -321,6 +363,14 @@ if (climateContainer) {
 // Teammate modules
 // Add other imports at the top and initialize them here.
 // --------------------------------------------------
+
+// Land → ocean transition before Section 02 (coastline pan, scroll-scrubbed, decorative)
+const landOcean = document.querySelector(".land-ocean-transition");
+if (landOcean) initLandOcean(landOcean);
+
+// Ocean → rain transition before Section 04 (scroll-scrubbed, decorative)
+const oceanRain = document.querySelector(".ocean-rain-transition");
+if (oceanRain) initOceanRain(oceanRain);
 
 // Land + sea dashboard (globe, Region A chart, A-vs-B comparison)
 initDashboard().catch(err => console.warn("Dashboard not loaded:", err));
