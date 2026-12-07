@@ -19,7 +19,7 @@ const VARS = [
   { k: "pr", name: "Rain", unit: "%", dp: 2, color: "#1f7a8c" },
 ];
 const BYK = Object.fromEntries(VARS.map((v) => [v.k, v]));
-const PLAIN = { evspsbl: "Evaporation", prw: "Water in the air", pr: "Rain" };
+const PLAIN = { evspsbl: "Evaporation", prw: "Water Vapor", pr: "Rain" };
 // Diverging cool -> warm ramp, the site's --div-* palette
 const DIV = ["#104f78", "#5d9fc2", "#f4f5f2", "#df806c", "#c8321f"];
 // Ocean temperature along the Section 02 line (no white middle, so the line stays visible)

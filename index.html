@@ -38,7 +38,7 @@
   <section id="intro" data-nav="Intro" class="hero" data-bg="#d5e8f2" data-ink="#10222e">
     <div class="hero-text">
       <h1>The real reason behind all of this rain</h1>
-      <p class="dek">Land and ocean temperatures, El Niño, and precipitation in a climate model, 1850–2014.</p>
+      <p class="dek">Analyzing how rising ocean temperatures may lead to increased rainfall, using CIMP6 data from 1850-2014.</p>
       <p class="byline">By Amelia Oo, Bianca Grunbaum, Ella Li, Lydia Chin</p>
     </div>
     <!-- Warming stripes: rain falls on them (js/hero-rain.js); the button floods the bar to reveal the hint. -->
@@ -59,12 +59,42 @@
     </a>
   </section>
 
+  <div class="sticky-group is-text-only" data-sticky-steps data-label="Introduction">
+  <section id="overview" class="sticky-section" data-nav="Overview">
+    <div class="sticky-steps">
+      <div class="sticky-step" data-step="00-1" data-label="Overview">
+        <div class="sticky-text">
+        
+          <h2>We know our world is warming at dangerously fast paces—bringing more intense and extreme weather.</h2>
+          <p class="wc-text">New literature points to the relationship between extended periods of abnormally warm sea surface temperatures and extreme rainfall, like what we just experienced in San Diego (Renkl et. al &amp; Wang et. al). But why does this happen?</p>
+        </div>
+        <!-- shown below 800px, where the sticky column collapses -->
+        <div class="sticky-fig">
+          <figure class="overview-fig">
+            <img src="img/california-flooding.jpg" alt="Flooding in California after heavy rain" loading="lazy">
+            <figcaption>Photo credit goes here</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+
+    <!-- desktop: the sticky right-hand column -->
+    <div class="sticky-visual">
+      <figure class="overview-fig">
+        <img src="california-flooding.jpg" alt="Flooding in California after heavy rain">
+        <figcaption>Robert Gauthier / Tribune News Service</figcaption>
+      </figure>
+    </div>
+  </section>
+</div>
+
+
   <!-- LAND + SEA DASHBOARD (replaces the separate land map and ocean map).
        The intro sits just above it, so the dashboard itself fits exactly one screen. -->
   <section class="dash-intro" data-bg="#d5e8f2" data-ink="#10222e">
     <div class="beat">
-      <h2>We know it's been getting hot on land...</h2>
-      <p>Land heats up faster than the ocean, so it is where many of us notice warming first.<br>Spin the globe, pick any city or ocean region, and compare how much each one has warmed.</p>
+      <h2>First, let’s take a look at just how much our world has gotten warmer:</h2>
+      <p>Land heats up faster than the ocean, so it is where many of us notice warming first. We included both land and sea surface temperature increases to better contextualize the global change. Spin the globe, pick any city or ocean region, and compare how much each one has warmed from 1850-2014.</p>
     </div>
   </section>
 
@@ -191,13 +221,13 @@
       <div class="sticky-steps">
         <div class="sticky-step" data-step="02-1" data-label="02 — Your guess">
           <div class="sticky-text">
-            <p class="wc-label">02 — MORE WATER IN THE AIR</p>
-            <h2>A warmer ocean means a wetter sky.</h2>
-            <p class="wc-q" id="wc-q">Since the 1850s, how much more water vapor does the air hold?</p>
+            <p class="wc-label">BUT HOW DOES THIS CHANGE THE AMOUNT OF RAIN WE RECEIVE?</p>
+            <h2>A warmer ocean means more water vapor in the sky.</h2>
+            <p class="wc-q" id="wc-q">Compared to the 1850s, how much more water vapor did the air hold from 1985-2014?</p>
             <p class="wc-small wc-guess-help" id="wc-guess-help">Drag to make your guess, then hit Reveal.</p>
             <div class="wc-guess-row">
               <label>
-                <input class="wc-guess-input is-untouched" type="range" min="0" max="20" step="0.5" value="10" aria-labelledby="wc-q" aria-describedby="wc-guess-help">
+                <input class="wc-guess-input is-untouched" type="range" min="0" max="7" step="0.1" value="10" aria-labelledby="wc-q" aria-describedby="wc-guess-help">
                 <output class="wc-guess-out" aria-live="polite">10%</output>
               </label>
               <button type="button" class="wc-btn wc-reveal-btn" disabled>Reveal</button>
@@ -222,7 +252,7 @@
 
         <div class="sticky-step" data-step="02-3" data-label="02 — Over time">
           <div class="sticky-text">
-            <p class="wc-text wc-lead">It didn’t happen all at once. As the ocean warmed, the air filled with more water.</p>
+            <p class="wc-text wc-lead">As evident in the graph, this change is gradual, but increases as water temperatures increase. Just like heating water lets off steam, warming oceans let off more water vapor.</p>
           </div>
           <div class="sticky-fig"><div class="wc-fill wc-vapor-chart" data-highlight="always"></div></div>
         </div>
@@ -251,8 +281,9 @@
         <div class="sticky-step" data-step="03-1" data-label="03 — More rain">
           <div class="sticky-text">
             <p class="wc-label">03 — MORE RAIN</p>
-            <h2>Every warm year is a test run.</h2>
-            <p class="wc-text wc-intro">So does a warmer ocean mean more rain? We can’t fast-forward to see a warmer world, but some years the ocean already runs warmer than usual. Those years give us a test run.</p>
+            <h2>In warm years, high sea surface temperature is linked with higher rates of evaporation and rainfall.</h2>
+
+            <p class="wc-text wc-intro">While we can’t predict with certainty how rainfall will increase if our oceans keep warming, we can look at how previous warm years’ (years where the average SST is above the 30-year average) evaporation, water vapor, and precipitation changes as temperatures increase.</p>
             <div class="wc-warm-slider">
               <label class="wc-slider-label" for="wc-warm-input">How much warmer is the ocean than usual?</label>
               <p class="wc-drag-hint" aria-hidden="true"><svg class="wc-drag-icon" viewBox="0 0 24 16" width="22" height="15"><path d="M2 8h20M6 3.5 1.5 8 6 12.5M18 3.5 22.5 8 18 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag the slider to warm the ocean</p>
@@ -281,7 +312,7 @@
 
         <div class="sticky-step" data-step="03-2" data-label="03 — The evidence">
           <div class="sticky-text">
-            <h2>The real years agree.</h2>
+            <h2>When we look at SST on a year-by-year basis, we see the same trend.</h2>
             <p class="wc-agree"><span class="wc-agree-n"></span> <span class="wc-agree-line"></span></p>
             <p class="wc-text">The warmer the ocean ran, the more rain fell.</p>
             <p class="wc-small wc-longrun">Over the long run, rain has risen more slowly than water vapor, but every warmer-ocean year points the same way.</p>
@@ -362,7 +393,8 @@
   <script type="module">
   import { initStickySteps } from "./js/sticky-steps.js";
   import { initWaterCycle } from "./js/water-cycle.js";
-  initStickySteps(document.querySelector("[data-sticky-steps]"));
+  // Initialize every sticky group (the text-only intro and the water vapor / more rain group)
+  document.querySelectorAll("[data-sticky-steps]").forEach(initStickySteps);
   initWaterCycle({
     oceanSky: document.getElementById("ocean-sky"),
     warmWet: document.getElementById("warm-wet"),

@@ -128,7 +128,7 @@ if (curtain && curtainBtn && hint && stripes) {
     button: curtainBtn,
     hint,
     curtain,
-    hintText: "Hint: it's our oceans"
+    hintText: "The answer may lie in our oceans."
   });
 
   curtainBtn.addEventListener("click", () => {
