@@ -90,6 +90,14 @@ section { padding: clamp(3rem, 7vh, 4.5rem) var(--page-margin); }
   margin: 0 auto 2rem;
 }
 
+/* Wide text block: as wide as the dashboard and graph panels instead of the
+   narrow text column (inside the section's page-margin padding). Used by #takeaway. */
+.beat.beat-wide {
+  width: 100%;
+  max-width: var(--wide);
+  margin-inline: auto;
+}
+
 /* Big-number callout */
 .bignum {
   font: 700 clamp(5rem, 16vw, 11rem)/0.9 var(--font-display);

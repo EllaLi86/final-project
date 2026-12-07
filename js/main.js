@@ -372,6 +372,19 @@ if (landOcean) initLandOcean(landOcean);
 const oceanRain = document.querySelector(".ocean-rain-transition");
 if (oceanRain) initOceanRain(oceanRain);
 
+// 04 takeaway: fade the cause-and-effect chain in once it's on screen
+// (same .ic / .is-in reveal as css/impact-chain.css)
+const takeawayChain = document.querySelector(".takeaway-chain");
+if (takeawayChain) {
+  const chainObserver = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting) {
+      takeawayChain.classList.add("is-in");
+      chainObserver.disconnect();
+    }
+  }, { threshold: 0.25 });
+  chainObserver.observe(takeawayChain);
+}
+
 // Land + sea dashboard (globe, Region A chart, A-vs-B comparison)
 initDashboard().catch(err => console.warn("Dashboard not loaded:", err));
 

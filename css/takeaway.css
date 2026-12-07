@@ -1,0 +1,169 @@
+/* ========================================
+   04 — MAIN TAKEAWAY
+   As wide as the dashboard and graph panels (var(--wide)), not the narrow text column.
+   The chain reuses .ic-node (and its fade-in on .ic.is-in) from css/impact-chain.css;
+   here it is a plain list, so the arrows are drawn with ::before / ::after.
+   ======================================== */
+
+/* The wide wrapper is .beat-wide (css/base.css) */
+#takeaway {
+  padding-top: clamp(3rem, 8vh, 6rem);
+  padding-bottom: clamp(3rem, 8vh, 6rem);
+}
+
+.takeaway-label {
+  margin: 0 0 0.6rem;
+  font: 700 var(--fs-small, 0.85rem)/1.3 var(--font-display);
+  letter-spacing: 0.12em;
+  color: #1f5f8f;
+}
+
+/* One line on wide screens ("Warmer oceans, wetter storms." is 29 characters) */
+.takeaway h2 { max-width: 30ch; }
+
+/* ---------- the chain: one row of boxes with arrows between them ---------- */
+.takeaway-chain {
+  --arrow: 2.75rem;                        /* the gap the arrows sit in */
+
+  display: flex;
+  align-items: stretch;
+  gap: var(--arrow);
+  margin: 1.75rem 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.takeaway-chain .ic-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: none;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.5);
+  font: 500 1.05rem/1.25 var(--font-display);
+}
+
+/* Arrow to the next box: a line (::after) and a head (::before) */
+.takeaway-chain .ic-node:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(100% + 4px);
+  top: 50%;
+  width: calc(var(--arrow) - 10px);
+  height: 2px;
+  margin-top: -1px;
+  background: var(--ink);
+}
+
+.takeaway-chain .ic-node:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: calc(100% + var(--arrow) - 12px);
+  top: 50%;
+  margin-top: -5px;
+  border-style: solid;
+  border-width: 5px 0 5px 8px;
+  border-color: transparent transparent transparent var(--ink);
+}
+
+/* The starting cause: warm brown-orange outline (no red fill) */
+.takeaway-chain .is-hot {
+  border-color: #b4532a;
+  color: #7a3414;
+}
+
+/* The outcome: filled */
+.takeaway-chain .is-end {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* ---------- the two paragraphs, side by side ---------- */
+.takeaway-body {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: clamp(2rem, 5vw, 4rem);
+}
+
+.takeaway-body p {
+  max-width: 38rem;                        /* a comfortable line length in each column */
+  font-family: var(--font-body);
+}
+
+/* The closing punchline: full width under the paragraphs */
+.takeaway .takeaway-end {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--line);
+  font: 500 1.4rem/1.4 var(--font-display);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 899px) {
+  .takeaway-body { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* The chain runs top to bottom */
+@media (max-width: 699px) {
+  .takeaway-chain {
+    --arrow: 1.5rem;
+    flex-direction: column;
+    align-items: center;
+  }
+  .takeaway-chain .ic-node {
+    flex: none;
+    width: 100%;
+    max-width: 22rem;
+    padding: 0.7rem 1rem;
+  }
+  .takeaway-chain .ic-node:not(:last-child)::after {
+    left: 50%;
+    top: calc(100% + 1.5px);
+    width: 2px;
+    height: calc(var(--arrow) - 5px);
+    margin: 0 0 0 -1px;
+  }
+  .takeaway-chain .ic-node:not(:last-child)::before {
+    left: 50%;
+    top: calc(100% + var(--arrow) - 9px);
+    margin: 0 0 0 -5px;
+    border-width: 8px 5px 0 5px;
+    border-color: var(--ink) transparent transparent transparent;
+  }
+}
+
+/* ---------- sources, under the punchline ---------- */
+.takeaway .sources-title {
+  margin: 2.5rem 0 0.6rem;
+  font: 700 1.1rem/1.3 var(--font-display);
+}
+
+.takeaway .sources {
+  max-width: 46rem;
+  margin: 0;
+  padding-left: 1.4rem;
+  font: 0.95rem/1.55 var(--font-display);
+  color: var(--muted);
+}
+
+.takeaway .sources li + li { margin-top: 0.6rem; }
+
+.takeaway .sources a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.takeaway .sources a:hover { color: #1f5f8f; }
+
+.takeaway .sources a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.takeaway .sources cite { font-style: italic; }
