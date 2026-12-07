@@ -12,11 +12,12 @@
   --dash-b: #1d4ed8;
   --dash-ref: #c8321f;
 
-  /* Exactly one screen */
+  /* Exactly the screen under the sticky nav (--nav-h is set in js/main.js) */
   box-sizing: border-box;
-  height: 100vh;
-  height: 100svh;
+  height: calc(100vh - var(--nav-h));
+  height: calc(100svh - var(--nav-h));
   padding: 14px;
+  scroll-margin-top: var(--nav-h);
 }
 
 /* The heading above the dashboard and the data note below it */

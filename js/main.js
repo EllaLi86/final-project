@@ -1,6 +1,6 @@
 
 /*
- * Page shell: warming background, section nav trail, stripes, and scroll events.
+ * Page shell: warming background, section nav bar, stripes, and scroll events.
  *
  * Teammates: add your module below, e.g.
  *   import { initLand } from "./js/land.js";
@@ -163,11 +163,25 @@ if (curtain && curtainBtn && hint && stripes) {
 
 
 // --------------------------------------------------
-// Section nav: the trail of drops on the right (js/nav.js)
+// Section nav: the sticky top bar with a trail of drops
+// (js/nav.js). Its height -> --nav-h, so the hero and the
+// dashboard fill exactly the rest of the screen.
 // --------------------------------------------------
 
 const trail = document.querySelector(".trail");
 const nav = trail ? initNav(trail) : null;
+
+if (trail) {
+  const setNavHeight = () =>
+    document.documentElement.style.setProperty(
+      "--nav-h",
+      `${trail.offsetHeight}px`
+    );
+
+  new ResizeObserver(setNavHeight).observe(trail);
+  addEventListener("resize", setNavHeight);
+  setNavHeight();
+}
 
 
 // --------------------------------------------------

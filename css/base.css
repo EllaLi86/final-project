@@ -105,9 +105,9 @@ section { padding: clamp(3rem, 7vh, 4.5rem) var(--page-margin); }
   --hero-col: min(1200px, 88vw);                 /* content column: headline and stripes */
   --hero-pad: clamp(24px, 6vh, 64px);
   position: relative;
-  /* Exactly one screen */
-  min-height: 100vh;
-  min-height: 100svh;                      /* mobile browsers: the visible screen */
+  /* One screen minus the sticky nav above it (--nav-h is set in js/main.js) */
+  min-height: calc(100vh - var(--nav-h));
+  min-height: calc(100svh - var(--nav-h));  /* mobile browsers: the visible screen */
   padding: var(--hero-pad) 0 max(var(--hero-pad), 92px);   /* bottom: keeps clear of the scroll cue */
   display: flex;
   flex-direction: column;

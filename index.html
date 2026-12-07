@@ -19,19 +19,21 @@
 </head>
 <body>
 
-  <!-- Section navigation: a trail of water drops on the right (js/nav.js, css/nav.css) -->
-  <nav class="trail is-hero" aria-label="Sections">
-    <i class="trail-line" aria-hidden="true"><i class="trail-read"></i></i>
-    <ol>
-      <li><a href="#dashboard"><span class="trail-label">Explore</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#sea"><span class="trail-label">Ocean heat</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#compare"><span class="trail-label">Compare</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#san-diego"><span class="trail-label">San Diego</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#elnino"><span class="trail-label">El Niño</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#precip"><span class="trail-label">Rain</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#impacts"><span class="trail-label">Impacts</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-      <li><a href="#credits"><span class="trail-label">Credits</span><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></a></li>
-    </ol>
+  <!-- Section navigation: a sticky top bar with a trail of water drops (js/nav.js, css/nav.css) -->
+  <nav class="trail" aria-label="Sections">
+    <div class="trail-row">
+      <svg class="trail-line" aria-hidden="true"><line class="trail-unread"/><line class="trail-read"/></svg>
+      <ol>
+        <li><a href="#dashboard"><span class="trail-label">Explore</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#sea"><span class="trail-label">Ocean heat</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#compare"><span class="trail-label">Compare</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#san-diego"><span class="trail-label">San Diego</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#elnino"><span class="trail-label">El Niño</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#precip"><span class="trail-label">Rain</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#impacts"><span class="trail-label">Impacts</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+        <li><a href="#credits"><span class="trail-label">Credits</span><span class="trail-drop-box"><svg class="trail-drop" viewBox="0 0 8 11" aria-hidden="true"><path d="M4 0C4 0 0 5 0 7a4 4 0 0 0 8 0C8 5 4 0 4 0z"/></svg></span></a></li>
+      </ol>
+    </div>
   </nav>
 
   <!-- INTRO -->
