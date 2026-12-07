@@ -105,12 +105,20 @@ section { padding: clamp(3rem, 7vh, 4.5rem) var(--page-margin); }
   --hero-col: min(1200px, 88vw);                 /* content column: headline and stripes */
   --hero-pad: clamp(24px, 6vh, 64px);
   position: relative;
-  min-height: 100vh;
-  min-height: 100svh;                            /* mobile browsers: the visible screen */
+  /* One screen minus the sticky top nav above it (--nav-h is set in js/main.js) */
+  min-height: calc(100vh - var(--nav-h, 0px));
+  min-height: calc(100svh - var(--nav-h, 0px));  /* mobile browsers: the visible screen */
   padding: var(--hero-pad) 0 max(var(--hero-pad), 92px);   /* bottom: keeps clear of the scroll cue */
   display: flex;
   flex-direction: column;
   justify-content: center;
+}
+
+/* Short screens (laptops ~700–800px tall, minus the top nav): shrink the stripes first,
+   then the headline, so everything including "Scroll to explore" fits on one screen */
+@media (max-height: 800px) and (min-width: 601px) {
+  .hero .stripes-box { --bar-h: clamp(96px, 17vh, 200px); }
+  .hero h1 { font-size: clamp(44px, min(7vw, 11vh), 112px); }
 }
 
 /* Desktop: the side nav (and its label) sits in the right ~90px, so keep clear of it */

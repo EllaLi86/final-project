@@ -162,6 +162,23 @@ if (curtain && curtainBtn && hint && stripes) {
 
 
 // --------------------------------------------------
+// Sticky top nav height -> --nav-h, so the hero fills
+// exactly the rest of the first screen
+// --------------------------------------------------
+
+const storyNav = document.querySelector(".story-nav");
+
+if (storyNav) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty(
+      "--nav-h",
+      `${storyNav.offsetHeight}px`
+    );
+  }).observe(storyNav);
+}
+
+
+// --------------------------------------------------
 // Thermometer rail navigation
 // --------------------------------------------------
 
