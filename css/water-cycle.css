@@ -2,7 +2,7 @@
    Step / sticky layout lives in css/sticky-steps.css. */
 
 /* ---------- Fluid type: shrinks on narrow AND on short windows ---------- */
-.sticky-group, .wc-modal {
+.sticky-group {
   --fs-headline: clamp(2rem, min(5vw, 7vh), 4rem);
   --fs-big: clamp(1.75rem, min(4vw, 6vh), 3.25rem);
   --fs-body: clamp(1rem, min(1.3vw, 2.2vh), 1.25rem);
@@ -286,7 +286,7 @@
 /* Label and number on one line, numbers right-aligned in a column (they stay right-aligned if a row ever has to wrap) */
 .wc-stat-row { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; }
 .wc-stat-row dt { font: 600 var(--fs-body) var(--font-display); }
-.wc-stat-row dt i, .wc-scatter-title i, .wc-tip i {
+.wc-stat-row dt i, .wc-tip i {
   display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 0.45rem; vertical-align: middle;
 }
 .wc-stat-row dd {
@@ -301,7 +301,6 @@
 .wc-stat-row dd.is-zero { color: var(--muted); }
 
 .wc-lakes { margin: 0.6rem 0 0; font: 600 clamp(0.8rem, 0.95vw, 0.9rem)/1.4 var(--font-display); color: #166273; }
-.wc-data-btn { margin: 0.2rem 0 0.75rem; }
 .wc-source a { color: inherit; }
 
 /* 03 step 1 on wide screens: exactly one screen tall, with the text centered vertically, so the whole step fits on one screen */
@@ -316,12 +315,12 @@
     padding-bottom: clamp(1rem, 5vh, 3rem);
   }
 }
-/* 03 on wide screens: two columns, text ~38% and the visual ~62% */
+/* 03 on wide screens: two columns, text ~38% and the visual ~62% (the chain below spans both) */
 @media (min-width: 800px) {
-  /* step 2's text is centered in the space under the nav (not the whole screen), level with the scatter beside it */
-  #warm-wet [data-step="03-2"] { padding-top: calc(var(--nav-h, 64px) + 0.25rem); }
   #warm-wet.sticky-section { grid-template-columns: minmax(0, 38fr) minmax(0, 62fr); column-gap: clamp(1.25rem, 3vw, 3.5rem); }
 }
+/* Step 1 + its sticky illustration share the section's two columns, in their own box (the sticky stops at its end) */
+.wc-ww-top { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; min-width: 0; }
 /* 03 numbers: one row of three, evenly spaced; small label (with its color dash) on top, big number below */
 #warm-wet .wc-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem 1rem; }
 #warm-wet .wc-stat-row { flex-direction: column; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 0.25rem; text-align: center; }
@@ -337,85 +336,79 @@
   #warm-wet [data-step="03-1"] { padding-top: 0.5rem; padding-bottom: 0.5rem; }
   #warm-wet [data-step="03-1"] .wc-intro { font-size: 0.95rem; line-height: 1.38; }
   #warm-wet [data-step="03-1"] h2 { margin-bottom: 0.25em; }
-  /* step 2: a little less air between its parts */
-  #warm-wet [data-step="03-2"] { padding-bottom: 0.25rem; }
-  #warm-wet [data-step="03-2"] h2 { margin-bottom: 0.25em; }
-  #warm-wet [data-step="03-2"] .sticky-text p { margin-bottom: 0.5em; }
-  #warm-wet [data-step="03-2"] .wc-warm-slider-mini { margin-bottom: 0.5rem; }
-  #warm-wet [data-step="03-2"] .wc-data-btn { margin: 0 0 0.4rem; }
 }
 
-/* 03 step 2: rain vs ocean, every model year */
-.wc-scatter-wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
-.wc-scatter-line { margin: 0; font: 700 var(--fs-body)/1.35 var(--font-display); }
-.wc-svg .wc-rain-dot { fill: color-mix(in srgb, var(--ink) 30%, transparent); stroke: var(--bg); stroke-width: 0.8; }
-.wc-svg .wc-rain-dot.is-lit { fill: #c8321f; stroke: #fff; stroke-width: 1.2; }
-.wc-svg .wc-band { fill: #c8321f; opacity: 0.09; }
-.wc-svg .wc-band-label { font: 700 13px var(--font-display); fill: #c8321f; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; }
-.sticky-layer[data-layer="scatter"] { padding: 0.5rem 0; }
-/* Sticky copy: the chart is at most ~55% of the screen tall (its sentence right under it), centered under the nav,
-   level with step 2's text */
-.sticky-layer[data-layer="scatter"] .wc-scatter-wrap { flex: 0 1 auto; }
-.sticky-layer[data-layer="scatter"] .wc-rain-scatter { flex: 0 1 auto; height: min(55vh, 32rem); }
-/* Top-right quarter: warmer ocean and more rain */
-.wc-svg .wc-quad { fill: #1f7a8c; opacity: 0.07; }
-.wc-svg .wc-quad-label text { font: 700 13px var(--font-display); fill: #166273; }
-.wc-svg .wc-quad-label rect { fill: var(--bg); opacity: 0.92; stroke: color-mix(in srgb, #1f7a8c 35%, transparent); stroke-width: 1; }
-
-/* 03 step 2 text: headline, the "X of Y" statistic, a compact copy of step 1's slider */
-.wc-agree { margin: 0 0 0.6em; font: 600 var(--fs-body)/1.4 var(--font-display); }
-.wc-agree-n { display: block; font: 700 var(--fs-big)/1.05 var(--font-display); letter-spacing: -0.02em; color: #1f7a8c; margin-bottom: 0.15em; }
-.wc-agree-line { display: block; }
-.wc-warm-slider-mini { margin: 0.2rem 0 1rem; max-width: 26rem; }
-.wc-warm-slider-mini .wc-slider-label { font-size: var(--fs-small); }
-.wc-warm-slider-mini .wc-slider-track { --in-h: 32px; }
-.wc-warm-slider-mini .wc-warm-out { font-size: clamp(1.05rem, 1.5vw, 1.3rem); line-height: 32px; }
-
-
-
-/* ---------- "See the data" modal with the scatters ---------- */
-html.wc-modal-open { overflow: hidden; }
-.wc-modal { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; }
-.wc-modal[hidden] { display: none; }
-.wc-modal-backdrop { position: absolute; inset: 0; background: rgba(16, 34, 46, 0.45); }
-.wc-modal-box {
-  position: relative;
-  width: min(1200px, 94vw);
-  height: min(760px, 92vh);
-  height: min(760px, 92dvh);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: clamp(1rem, 2.5vw, 1.75rem);
-  background: color-mix(in srgb, var(--bg) 35%, white);
-  border: 1px solid var(--panel-border);
-  border-radius: var(--graph-radius);
-  box-shadow: 0 20px 60px rgba(16, 34, 46, 0.3);
-  color: var(--ink);
-  font-family: var(--font-display);
+/* ---------- 03 steps 2–4: the chain (water rising -> held in the air -> falling as rain), full width ----------
+   Wide screens: a sticky stage (one screen under the nav) over three empty scroll steps that build it panel by panel. */
+.wc-chain { grid-column: 1 / -1; grid-row: 2; display: grid; min-width: 0; }
+.wc-chain-stage, .wc-chain-steps { grid-area: 1 / 1; min-width: 0; }
+.wc-chain-stage {
+  position: sticky; top: var(--nav-h, 64px); align-self: start; z-index: 1;
+  height: calc(100vh - var(--nav-h, 64px));
+  height: calc(100dvh - var(--nav-h, 64px));
+  display: flex; flex-direction: column; gap: clamp(0.35rem, 1.4vh, 0.85rem);
+  padding: clamp(0.75rem, 3.5vh, 2.25rem) 0 clamp(0.5rem, 2.5vh, 1.5rem);
+  color: var(--ink); font-family: var(--font-display);
 }
-.wc-modal-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.wc-modal-head h3 { margin: 0; font: 700 var(--graph-title-size)/1.2 var(--font-display); }
-.wc-modal-box > .wc-small { margin: 0; }
+.wc-chain-steps { pointer-events: none; }
+.wc-chain .wc-chain-step { min-height: 75vh; padding: 0; opacity: 1; }
+.wc-chain .wc-chain-step:last-child { min-height: 110vh; }
+#warm-wet .wc-chain h2 { margin: 0; font-size: clamp(1.75rem, min(3.4vw, 5.5vh), 3rem); }
+.wc-chain-text { margin: 0; font-size: var(--fs-body); line-height: 1.45; }
+.wc-chain-text span { visibility: hidden; color: var(--muted); transition: color 0.4s; }
+.wc-chain-text span.is-on { visibility: visible; }
+.wc-chain-text span.is-now { color: var(--ink); }
 
-.wc-scatters {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 1.25rem;
-  align-items: start;
+/* The row: panel → panel → panel */
+.wc-chain-row {
+  flex: 1 1 auto; min-height: 0;
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto auto;   /* caption / chart / link line / rain's extra line */
+  column-gap: clamp(0.25rem, 1vw, 0.75rem);
 }
-.wc-scatter { margin: 0; min-width: 0; }
-.wc-scatter figcaption { display: flex; flex-direction: column; margin-bottom: 0.4rem; }
-.wc-scatter-title { font-weight: 700; font-size: 1rem; }
-.wc-scatter-title small { font-weight: 400; color: var(--muted); font-size: 0.875rem; }
-.wc-stat { font-size: 0.95rem; }
+/* each panel uses the row's four tracks, so the three charts line up even though only rain has the extra line */
+.wc-panel { margin: 0; min-width: 0; min-height: 0; grid-row: 1 / span 4; display: grid; grid-template-rows: subgrid; transition: opacity 0.6s ease; }
+.wc-panel:not(.is-on) { opacity: 0.3; }
+.wc-panel figcaption { display: flex; flex-direction: column; margin-bottom: 0.15rem; }
+.wc-panel-title { font: 700 var(--fs-body)/1.25 var(--font-display); }
+.wc-panel-icon { display: inline-block; min-width: 1.1em; }
+.wc-panel-sub { font: var(--fs-small)/1.3 var(--font-display); color: var(--muted); }
+.wc-panel-chart { position: relative; min-height: 110px; }
+.wc-panel-chart svg { position: absolute; inset: 0; }
+.wc-svg .wc-panel-ylabel { font-size: 12px; }
+.wc-panel-data, .wc-panel-stat { transition: opacity 0.6s ease; }
+.wc-panel:not(.is-on) .wc-panel-data, .wc-panel:not(.is-on) .wc-panel-stat { opacity: 0; }
+.wc-panel-stat { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin: 0.2rem 0 0; font: var(--fs-small)/1.35 var(--font-display); }
+.wc-panel-stat b { font-weight: 700; }
+.wc-panel-warm { color: var(--muted); }
+.wc-panel-agree { margin: 0.1rem 0 0; font: 600 var(--fs-small)/1.35 var(--font-display); color: #1f7a8c; }
+.wc-chain-arrow { grid-row: 2; align-self: center; color: var(--muted); opacity: 0; transition: opacity 0.6s ease; }
+.wc-chain-arrow svg { display: block; }
+.wc-chain-arrow.is-on { opacity: 1; }
+
+/* One x-axis guide under the whole row */
+.wc-chain-axis { display: flex; flex-direction: column; align-items: center; font: 600 var(--fs-small)/1.3 var(--font-display); }
+.wc-chain-guide { color: var(--muted); }
+
+/* After step 4: the closing line, the long-run note and the source (space kept from the start, so nothing jumps) */
+.wc-chain-after { opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
+.wc-chain.is-done .wc-chain-after { opacity: 1; visibility: visible; transition: opacity 0.6s ease, visibility 0s; }
+.wc-chain-after > p { margin: 0; }
+.wc-chain-close { font: 700 var(--fs-body)/1.35 var(--font-display); }
+.wc-chain-after .wc-longrun { margin-top: 0.2rem; }
+
+/* Short windows (e.g. 1280×720 at 125% zoom): less air */
+@media (min-width: 800px) and (max-height: 640px) {
+  .wc-chain-stage { gap: 0.3rem; padding-top: 0.5rem; padding-bottom: 0.4rem; }
+  .wc-chain-text { line-height: 1.35; }
+  .wc-panel-title { line-height: 1.15; }
+}
+
 .wc-svg .wc-fit { stroke: var(--ink); stroke-width: 2; }
 .wc-svg .wc-dot { stroke: color-mix(in srgb, var(--ink) 55%, transparent); stroke-width: 0.8; }
 .wc-svg .wc-dot.is-hover { stroke: var(--ink); stroke-width: 2.5; }
 
-/* Shared tooltip (above the modal) */
+/* Shared tooltip */
 .wc-tip {
   position: fixed;
   z-index: 40;
@@ -439,18 +432,23 @@ html.wc-modal-open { overflow: hidden; }
 /* ---------- Narrow screens: steps stack with their own visuals (css/sticky-steps.css); give charts a height ---------- */
 @media (max-width: 799px) {
   .wc-vapor-chart { height: 340px; flex: none; }
-  .wc-rain-scatter { height: 340px; flex: none; }
   .wc-stats { gap: 0.35rem; }
   .wc-stat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
   .wc-stat-row dd { font-size: var(--fs-big); }
 }
-@media (max-width: 760px) {
-  .wc-modal-box { width: 100vw; height: 100dvh; border-radius: 0; }
-  .wc-scatters { grid-template-columns: minmax(0, 1fr); overflow-y: auto; }
+/* Narrow screens: no build-up; the panels stack with ↓ arrows between them */
+@media (max-width: 799px) {
+  .wc-chain { grid-row: auto; grid-column: 1; display: block; padding: clamp(2rem, 6vh, 3rem) 0; }
+  .wc-chain-stage { position: static; height: auto; gap: 0.75rem; padding: 0; }
+  .wc-chain-steps { display: none; }
+  .wc-chain-row { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 0.5rem; }
+  .wc-panel { grid-row: auto; display: flex; flex-direction: column; }
+  .wc-panel-chart { height: 240px; }
+  .wc-chain-arrow { grid-row: auto; justify-self: center; transform: rotate(90deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wc-btn, .wc-after-reveal, .wc-answer, .is-revealed .wc-after-reveal, .is-revealed .wc-legend.wc-after-reveal,
+  .wc-btn, .wc-panel, .wc-panel-data, .wc-panel-stat, .wc-chain-arrow, .wc-chain-after, .wc-chain-text span, .wc-after-reveal, .wc-answer, .is-revealed .wc-after-reveal, .is-revealed .wc-legend.wc-after-reveal,
   .wc-svg .wc-late-band, .wc-svg .wc-yearly, .wc-svg .wc-smooth, .wc-svg .wc-smooth-late { transition: none; }
   #warm-wet:not(.wc-slider-touched) .wc-warm-input::-webkit-slider-thumb { animation: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(200, 50, 31, 0.25); }
   #warm-wet:not(.wc-slider-touched) .wc-warm-input::-moz-range-thumb { animation: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(200, 50, 31, 0.25); }

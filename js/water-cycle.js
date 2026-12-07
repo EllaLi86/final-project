@@ -7,7 +7,7 @@
  *   python3 data-prep/water_cycle.py export CACHE_DIR
  * (MIROC6 historical r5i1p1f1, global annual means, 1850–2014).
  *
- *   initWaterCycle({ oceanSky: <section#ocean-sky>, warmWet: <section#warm-wet>, modal: <.wc-modal> })
+ *   initWaterCycle({ oceanSky: <section#ocean-sky>, warmWet: <section#warm-wet> })
  */
 const d3 = window.d3;
 
@@ -491,12 +491,11 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
 // Section 03 "More rain": a slider sets how much warmer than usual the ocean is (0 to +0.3 °C).
 // Each number = the year-to-year slope from the JSON (% per °C) × the slider value; the illustration
 // scales linearly with it.
-//   03-1 illustration + numbers -> 03-2 the evidence: every model year, rain vs ocean (+ "See the data" modal)
-// If the slider is untouched when step 2 is reached, it glides to the maximum.
+//   03-1 illustration + numbers -> 03-2…03-4 the chain: every model year, water rising (evaporation)
+//   -> held in the air (water vapor) -> falling as rain, one panel per scroll step (full width)
 // ---------------------------------------------------------------------------
-const BAND = 0.03;   // step 2 scatter: years within ±0.03 °C of the slider light up
 
-function initWarmWet(root, data, tip, modal) {
+function initWarmWet(root, data, tip) {
   const S = data.summary;
   const slopes = { evspsbl: S.evspsbl.yty_pct_per_C, prw: S.prw.yty_pct_per_C, pr: S.pr.yty_pct_per_C };
   // Step 1's slider and the compact copy in step 2 stay in sync (every .wc-warm-input / .wc-warm-out in the section)
@@ -504,11 +503,6 @@ function initWarmWet(root, data, tip, modal) {
   const slider = sliders[0];
   const vMax = +slider.max;
 
-  // Step 2's statistic: of the years when the ocean ran warmer than usual, how many also got more rain than usual
-  const agree = agreeCount(data);
-  root.querySelectorAll(".wc-agree-n").forEach((el) => (el.textContent = `${agree.x} of ${agree.y}`));
-  root.querySelectorAll(".wc-agree-line").forEach((el) =>
-    (el.textContent = "years when the ocean ran warmer than usual also got more rain than usual."));
 
   // Rain over the whole Earth in a year, 1985–2014 average, in km³ of water:
   // global-mean rain (mm/day; the baseline mean shifted by the recent-vs-baseline change) × Earth's area × days per year
@@ -534,13 +528,6 @@ function initWarmWet(root, data, tip, modal) {
     onResize(el, () => { cycle.render(); cycle.set(c.v); });
     return c;
   });
-  // Step 2: every model year, rain vs ocean (sticky, and under step 2 on narrow screens)
-  const scatters = [...root.querySelectorAll(".wc-rain-scatter")].map((el) => {
-    const sc = rainScatter(el, data, tip, vMax);
-    sc.render();
-    onResize(el, sc.render);
-    return sc;
-  });
 
   const fmtC = (v) => (v > 0 ? `+${v.toFixed(2)}` : "0.00") + " °C";
   function setValue(v) {
@@ -554,17 +541,11 @@ function initWarmWet(root, data, tip, modal) {
       if (bubble) bubble.textContent = fmtC(v);
     });
     cycles.forEach((c) => c.set(v));
-    scatters.forEach((sc) => sc.set(v));
   }
   setValue(+slider.value);
 
-  // The reader's own changes (drag, keys) win over the automatic glide
-  let touched = false, stopGlide = null;
-  // The first touch also ends the drag hints (text above each slider, pulsing/nudging thumb) for the rest of the visit
-  const grab = () => {
-    touched = true; stopGlide?.(); stopGlide = null;
-    root.classList.add("wc-slider-touched");
-  };
+  // The first touch ends the drag hints (text above the slider, pulsing/nudging thumb) for the rest of the visit
+  const grab = () => root.classList.add("wc-slider-touched");
   sliders.forEach((s) => {
     ["pointerdown", "keydown", "touchstart"].forEach((t) => s.addEventListener(t, grab, { passive: true }));
     s.addEventListener("input", () => { grab(); setValue(+s.value); });
@@ -574,60 +555,16 @@ function initWarmWet(root, data, tip, modal) {
     ["pointerup", "pointercancel"].forEach((t) => window.addEventListener(t, () => track.classList.remove("is-dragging")));
   });
 
-  // Steps drive the sticky visual; reaching step 2 with the slider untouched glides it to the maximum (~2 s)
-  const layers = [...root.querySelectorAll(".sticky-layer")];
-  root.addEventListener("step:enter", (ev) => {
-    const id = ev.detail.id;
-    layers.forEach((l) => l.classList.toggle("is-on", l.dataset.layer === (id === "03-2" ? "scatter" : "cycle")));
-    if (id !== "03-2" || touched || stopGlide || +slider.value >= vMax) return;
-    stopGlide = glide(+slider.value, vMax, (v) => setValue(Math.round(v * 100) / 100), () => (stopGlide = null));
-  });
-
-  // "See the data behind this": scatter plots in a modal
-  const btn = root.querySelector(".wc-data-btn");
-  const scatEl = modal.querySelector(".wc-scatters");
-  let scat = null, lastFocus = null;
-  const focusables = () => [...modal.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])")];
-  const close = () => {
-    if (modal.hidden) return;
-    modal.hidden = true;
-    document.documentElement.classList.remove("wc-modal-open");
-    tip.hide();
-    lastFocus?.focus();
-  };
-  btn.addEventListener("click", () => {
-    lastFocus = document.activeElement;
-    modal.hidden = false;
-    document.documentElement.classList.add("wc-modal-open");
-    if (!scat) scat = scatterSet(scatEl, data, tip);
-    scat.render();
-    modal.querySelector(".wc-modal-close").focus();
-  });
-  modal.addEventListener("click", (ev) => { if (ev.target.closest("[data-close]")) close(); });
-  document.addEventListener("keydown", (ev) => {
-    if (modal.hidden) return;
-    if (ev.key === "Escape") { ev.preventDefault(); close(); return; }
-    if (ev.key === "Tab") {                           // keep focus inside the dialog
-      const f = focusables(), first = f[0], last = f[f.length - 1];
-      if (ev.shiftKey && document.activeElement === first) { ev.preventDefault(); last.focus(); }
-      else if (!ev.shiftKey && document.activeElement === last) { ev.preventDefault(); first.focus(); }
-    }
-  });
-  onResize(scatEl, () => { if (!modal.hidden) scat?.render(); });
-}
-
-/** Animate a value from a to b over ~2 s (instantly with reduced motion). Returns a stop function. */
-function glide(a, b, step, done, ms = 2000) {
-  if (reduceMotion()) { step(b); done?.(); return () => {}; }
-  let raf = 0;
-  const t0 = performance.now();
-  const tick = (now) => {
-    const t = Math.min(1, (now - t0) / ms);
-    step(a + (b - a) * d3.easeCubicInOut(t));
-    if (t < 1) raf = requestAnimationFrame(tick); else done?.();
-  };
-  raf = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(raf);
+  // Steps 2–4: the chain builds one panel per step (scrolling back up takes panels away again)
+  const chainEl = root.querySelector(".wc-chain");
+  if (!chainEl) return;
+  const chain = chainPanels(chainEl, data, tip, vMax);
+  const STEP_N = { "03-2": 1, "03-3": 2, "03-4": 3 };
+  root.addEventListener("step:enter", (ev) => { const n = STEP_N[ev.detail.id]; if (n) chain.setStep(n); });
+  // Narrow screens have no scroll build-up: the whole chain shows, stacked
+  const narrow = window.matchMedia("(max-width: 799px)");
+  if (narrow.matches) chain.setStep(3);
+  narrow.addEventListener("change", (e) => { if (e.matches) chain.setStep(3); });
 }
 
 /** Evenly spread, repeatable pseudo-random numbers in [0, 1); each k is an independent sequence (x, y, size…). */
@@ -756,114 +693,53 @@ function statsPanel(el, slopes) {
   return { set };
 }
 
-/** Years when the ocean ran warmer than usual (y), and how many of them also got more rain than usual (x). */
-function agreeCount(data) {
-  const xs = data.sst.detrended, ys = data.pr.detrended;
+/** Years when the ocean ran warmer than usual (y), and how many of them also had more of k than usual (x). */
+function agreeCount(data, k = "pr") {
+  const xs = data.sst.detrended, ys = data[k].detrended;
   const warm = xs.map((s, j) => j).filter((j) => xs[j] > 0);
   return { x: warm.filter((j) => ys[j] > 0).length, y: warm.length };
 }
 
 /**
- * Step 2: one dot per model year, how much warmer than usual the ocean was vs how much more rain fell,
- * with the year-to-year trend line (slope from the JSON). The band around the slider value lights up.
+ * Steps 2–4 of Section 03: three scatters in a row (water rising -> held in the air -> falling as rain).
+ * One dot per model year: x = ocean temperature vs the 30 years around it (same scale on every panel),
+ * y = that panel's variable vs the 30 years around it (% ; each panel fits its own data).
+ * Dots are colored cooler (blue) -> warmer (red) years; hovering a dot highlights that year in all three.
+ * setStep(n) shows panels 1..n (the rest are faint, empty placeholders); n = 3 also shows the closing text.
  */
-function rainScatter(el, data, tip, vMax) {
-  const years = data.years;
-  const xs = data.sst.detrended, ys = data.pr.detrended;
-  const slope = data.summary.pr.yty_pct_per_C, mx = d3.mean(xs), my = d3.mean(ys);
-  const xm = d3.max(xs, Math.abs) * 1.08, ym = d3.max(ys, Math.abs) * 1.12;
-  const agree = agreeCount(data);
-  let v = 0, geo = null;
-  function render() {
-    const { W, H } = boxSize(el, (w) => Math.round(Math.min(360, w * 0.8)));
-    if (!W) return;
-    const m = { t: 30, r: 14, b: 50, l: 54 };
-    const x = d3.scaleLinear([-xm, xm], [m.l, W - m.r]), y = d3.scaleLinear([-ym, ym], [H - m.b, m.t]);
-    d3.select(el).selectAll("*").remove();
-    const svg = d3.select(el).append("svg").attr("class", "wc-svg").attr("width", W).attr("height", H)
-      .attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
-      .attr("aria-label", "Scatter plot, one dot per model year from 1850 to 2014: the warmer than usual the ocean ran, " +
-        "the more rain fell than usual. The dots climb to the right.");
-    svg.append("g").attr("class", "wc-axis wc-grid").attr("transform", `translate(${m.l},0)`)
-      .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickPadding(6).tickFormat(pctTick))
-      .call((g) => g.select(".domain").remove());
-    svg.append("g").attr("class", "wc-axis").attr("transform", `translate(0,${H - m.b})`)
-      .call(d3.axisBottom(x).ticks(W < 420 ? 4 : 7).tickFormat((d) => (d > 0 ? "+" : d < 0 ? MINUS : "") + Math.abs(d)).tickSizeOuter(0));
-    svg.append("text").attr("class", "wc-axis-title").attr("x", m.l + (W - m.l - m.r) / 2).attr("y", H - 8)
-      .attr("text-anchor", "middle").text("Ocean: warmer than usual (°C)");
-    svg.append("text").attr("class", "wc-axis-title").attr("x", m.l).attr("y", 16).text("Rain: more than usual (%)");
-    svg.append("line").attr("class", "wc-zero").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0));
-    svg.append("line").attr("class", "wc-zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b);
-    // Top-right quarter: warmer ocean and more rain, lightly shaded and labelled with its count
-    svg.append("rect").attr("class", "wc-quad").attr("x", x(0)).attr("y", m.t).attr("width", W - m.r - x(0)).attr("height", y(0) - m.t);
-    const band = svg.append("rect").attr("class", "wc-band").attr("y", m.t).attr("height", H - m.t - m.b);
-    const bandLabel = svg.append("text").attr("class", "wc-band-label").attr("y", m.t + 14).attr("text-anchor", "middle");
-    svg.append("line").attr("class", "wc-fit")
-      .attr("x1", x(-xm)).attr("y1", y(my + slope * (-xm - mx))).attr("x2", x(xm)).attr("y2", y(my + slope * (xm - mx)));
-    const pts = years.map((yr, j) => ({ yr, s: xs[j], r: ys[j], px: x(xs[j]), py: y(ys[j]) }));
-    const dots = svg.append("g").selectAll("circle").data(pts).join("circle").attr("class", "wc-rain-dot")
-      .attr("cx", (d) => d.px).attr("cy", (d) => d.py).attr("r", 4);
-    // The quarter's label: top-right corner of the shaded area, on a light background, above the dots
-    // (two lines when the quarter is too narrow for one)
-    const qg = svg.append("g").attr("class", "wc-quad-label");
-    const qbg = qg.append("rect").attr("rx", 4);
-    const qx = W - m.r - 8, ql = qg.append("text").attr("x", qx).attr("y", m.t + 16).attr("text-anchor", "end")
-      .text(`Warmer ocean, more rain (${agree.x} years)`);
-    const room = qx - x(0) - 8;
-    const lines = (ls) => { ql.text(null); ls.forEach((t, i) => ql.append("tspan").attr("x", qx).attr("dy", i ? "1.2em" : 0).text(t)); };
-    if (ql.node().getComputedTextLength() > room) lines(["Warmer ocean, more rain", `(${agree.x} years)`]);
-    if (ql.node().getBBox().width > room) lines(["Warmer ocean,", "more rain", `(${agree.x} years)`]);
-    const qb = ql.node().getBBox();
-    qbg.attr("x", qb.x - 5).attr("y", qb.y - 3).attr("width", qb.width + 10).attr("height", qb.height + 6);
-    const qBox = { x: qb.x - 5, y: qb.y - 3, width: qb.width + 10, height: qb.height + 6 };
-    const delaunay = d3.Delaunay.from(pts, (d) => d.px, (d) => d.py);
-    const overlay = svg.append("rect").attr("class", "wc-overlay")
-      .attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b);
-    bindHover(overlay, (ev) => {
-      const [px, py] = d3.pointer(ev, svg.node()), p = pts[delaunay.find(px, py)];
-      if (Math.hypot(p.px - px, p.py - py) > 24) { tip.hide(); return; }
-      const ocean = p.s >= 0 ? `${signed(p.s, 2)} °C warmer than usual` : `${MINUS}${Math.abs(p.s).toFixed(2)} °C (cooler than usual)`;
-      const rain = p.r >= 0 ? `${signed(p.r, 2)}% more than usual` : `${MINUS}${Math.abs(p.r).toFixed(2)}% (less than usual)`;
-      tip.show(`<strong>${p.yr}</strong>` + tipRow("Ocean", BYK.sst.color, ocean) + tipRow("Rain", BYK.pr.color, rain), ev);
-    }, () => tip.hide());
-    geo = { x, band, bandLabel, dots, W, H, m, qBox };
-    set(v);
-  }
-  function set(nv) {
-    v = nv;
-    if (!geo) return;
-    const { x, band, bandLabel, dots, W, H, m, qBox } = geo;
-    band.attr("x", x(v - BAND)).attr("width", x(v + BAND) - x(v - BAND));
-    bandLabel.attr("x", Math.min(W - m.r - 50, Math.max(m.l + 50, x(v)))).attr("y", m.t + 14)
-      .text(v > 0 ? `Slider: +${v.toFixed(2)} °C` : "Slider: 0.00 °C");
-    // At the top of the band unless it would run into the quarter's label; then at the bottom of the band
-    const b = bandLabel.node().getBBox();
-    const hit = b.x < qBox.x + qBox.width && qBox.x < b.x + b.width && b.y < qBox.y + qBox.height && qBox.y < b.y + b.height;
-    if (hit) bandLabel.attr("y", H - m.b - 8);
-    dots.classed("is-lit", (d) => Math.abs(d.s - v) <= BAND + 1e-9)
-      .attr("r", (d) => (Math.abs(d.s - v) <= BAND + 1e-9 ? 5.5 : 4));
-    dots.filter((d) => Math.abs(d.s - v) <= BAND + 1e-9).raise();
-  }
-  return { render, set };
-}
-
-/** Three scatters (detrended ocean temperature vs each variable) with a linked highlight. */
-function scatterSet(scatEl, data, tip) {
+function chainPanels(root, data, tip, warmest) {
   const years = data.years, y0 = years[0], S = data.summary;
-  const det = Object.fromEntries(VARS.map((v) => [v.k, data[v.k].detrended]));
-  const ks = ["evspsbl", "prw", "pr"];
-  const xs = det.sst;
-  const xm = d3.max(xs, Math.abs) * 1.12;
-  // Evaporation and rain share a y-range so their match is visible; water vapor has its own
-  const ymShared = d3.max([...det.evspsbl, ...det.pr], Math.abs) * 1.12;
-  const ymFor = { evspsbl: ymShared, pr: ymShared, prw: d3.max(det.prw, Math.abs) * 1.12 };
+  const xs = data.sst.detrended, xm = d3.max(xs, Math.abs) * 1.12;
   const color = d3.scaleLinear().domain([-0.8, -0.35, 0, 0.35, 0.8].map((f) => f * xm)).range(DIV).clamp(true);
-  let charts = [], hover = null;
+  const panels = [...root.querySelectorAll(".wc-panel")];
+  const strength = (r) => (r >= 0.9 ? "Very strong link" : r >= 0.6 ? "Strong link" : r >= 0.3 ? "Moderate link" : "Weak link");
+  const fmtPct = (v) => (Math.abs(v) < 0.005 ? "0.00%" : signed(v, 2) + "%");
+  let hover = null, n = 0;
+
+  // Text under each panel (from the data JSON): link strength, and the change in the warmest years (slope × +0.3 °C)
+  panels.forEach((p) => {
+    const st = S[p.dataset.k];
+    p.querySelector(".wc-panel-link").textContent = strength(st.yty_corr);
+    p.querySelector(".wc-panel-warm").textContent = `Warmest years: about ${signed(st.yty_pct_per_C * warmest, 1)}% more`;
+  });
+  const agree = agreeCount(data, "pr");
+  root.querySelectorAll(".wc-panel-agree").forEach((el) =>
+    (el.textContent = `${agree.x} of ${agree.y} warmer-than-usual years got more rain than usual.`));
 
   function tipHtml(year) {
-    const j = year - y0;
-    return `<strong>${year}</strong><span class="wc-tip-sub">vs the 30 years around it</span>` +
-      VARS.map((v) => tipRow(v.name, v.color, signed(det[v.k][j], 2) + (v.unit === "°C" ? " °C" : "%"))).join("");
+    const j = year - y0, v = (k) => data[k].detrended[j];
+    return `<strong>${year}</strong>` +
+      tipRow("Ocean", BYK.sst.color, `${Math.abs(v("sst")) < 0.005 ? "0.00" : signed(v("sst"), 2)} °C`) +
+      tipRow("Rising", BYK.evspsbl.color, fmtPct(v("evspsbl"))) +
+      tipRow("Held", BYK.prw.color, fmtPct(v("prw"))) +
+      tipRow("Falling", BYK.pr.color, fmtPct(v("pr")));
+  }
+  let charts = [];
+  function mark() {
+    charts.forEach(({ dots }) => {
+      dots.classed("is-hover", (d) => d.yr === hover).attr("r", (d) => (d.yr === hover ? 6.5 : 3.6));
+      if (hover != null) dots.filter((d) => d.yr === hover).raise();
+    });
   }
   function setHover(year, ev) {
     if (year === hover && year == null) return;
@@ -873,70 +749,68 @@ function scatterSet(scatEl, data, tip) {
   }
 
   function render() {
-    scatEl.innerHTML = "";
-    const stacked = window.matchMedia("(max-width: 760px)").matches;
-    charts = ks.map((k) => {
-      const v = BYK[k], s = S[k];
-      const cell = d3.select(scatEl).append("figure").attr("class", "wc-scatter");
-      const head = cell.append("figcaption");
-      head.append("span").attr("class", "wc-scatter-title")
-        .html(`<i style="background:${v.color}"></i>${v.name} <small>(% vs 30-yr avg)</small>`);
-      head.append("span").attr("class", "wc-stat")
-        .text(`r = ${s.yty_corr.toFixed(2)} · ${signed(s.yty_pct_per_C, 1)}% per °C`);
-      const W = cell.node().clientWidth;
-      // Side by side: fit the modal's height; stacked (phones): a comfortable square-ish size
-      const avail = scatEl.clientHeight - head.node().offsetHeight - 8;
-      const H = Math.round(stacked ? Math.min(320, W * 0.85) : Math.max(200, Math.min(avail, W * 1.05)));
-      const m = { t: 10, r: 12, b: 50, l: 48 };
-      const x = d3.scaleLinear([-xm, xm], [m.l, W - m.r]);
-      const y = d3.scaleLinear([-ymFor[k], ymFor[k]], [H - m.b, m.t]);
-      const svg = cell.append("svg").attr("class", "wc-svg").attr("width", W).attr("height", H)
+    charts = panels.map((p) => {
+      const k = p.dataset.k, el = p.querySelector(".wc-panel-chart");
+      d3.select(el).selectAll("*").remove();
+      const W = el.clientWidth, H = el.clientHeight;
+      if (!W || !H) return { dots: d3.select(null) };
+      const ys = data[k].detrended, ym = d3.max(ys, Math.abs) * 1.12, slope = S[k].yty_pct_per_C;
+      const m = { t: 22, r: 10, b: 24, l: 40 };
+      const x = d3.scaleLinear([-xm, xm], [m.l, W - m.r]), y = d3.scaleLinear([-ym, ym], [H - m.b, m.t]);
+      const svg = d3.select(el).append("svg").attr("class", "wc-svg").attr("width", W).attr("height", H)
         .attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
-        .attr("aria-label", `Scatter plot, one dot per year: ocean temperature vs ${v.name.toLowerCase()}, ` +
-          `both compared with the surrounding 30 years. Correlation ${s.yty_corr.toFixed(2)}.`);
-      const cid = `wc-clip-sc-${k}`;
-      svg.append("clipPath").attr("id", cid).append("rect")
-        .attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b);
+        .attr("aria-label", `Scatter plot, one dot per model year: how much warmer than usual the ocean was vs ` +
+          `${BYK[k].name.toLowerCase()}, more or less than usual. ${strength(S[k].yty_corr)}; the dots climb to the right.`);
       svg.append("g").attr("class", "wc-axis wc-grid").attr("transform", `translate(${m.l},0)`)
-        .call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickPadding(6))
+        .call(d3.axisLeft(y).ticks(H < 200 ? 4 : 5).tickSize(-(W - m.l - m.r)).tickPadding(5).tickFormat(pctTick))
         .call((g) => g.select(".domain").remove());
       svg.append("g").attr("class", "wc-axis").attr("transform", `translate(0,${H - m.b})`)
-        .call(d3.axisBottom(x).ticks(W < 300 ? 3 : 5).tickSizeOuter(0));
-      svg.append("text").attr("class", "wc-axis-title").attr("x", (m.l + W - m.r) / 2).attr("y", H - 8)
-        .attr("text-anchor", "middle").text("Ocean temp. vs 30-yr avg (°C)");
+        .call(d3.axisBottom(x).ticks(W < 260 ? 3 : 5).tickFormat((d) => (d > 0 ? "+" : d < 0 ? MINUS : "") + Math.abs(d)).tickSizeOuter(0));
+      svg.append("text").attr("class", "wc-axis-title wc-panel-ylabel").attr("x", m.l - 34).attr("y", 11).text("more or less than usual (%)");
       svg.append("line").attr("class", "wc-zero").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0));
       svg.append("line").attr("class", "wc-zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b);
-      // Fitted line: the JSON slope through the mean point
-      const ys = det[k], mx = d3.mean(xs), my = d3.mean(ys), slope = s.yty_pct_per_C;
-      svg.append("line").attr("class", "wc-fit").attr("clip-path", `url(#${cid})`)
-        .attr("x1", x(-xm)).attr("y1", y(my + slope * (-xm - mx)))
-        .attr("x2", x(xm)).attr("y2", y(my + slope * (xm - mx)));
+      const data_g = svg.append("g").attr("class", "wc-panel-data");
+      const cid = `wc-clip-chain-${k}`;
+      svg.append("clipPath").attr("id", cid).append("rect").attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b);
+      const mx = d3.mean(xs), my = d3.mean(ys);
+      data_g.append("line").attr("class", "wc-fit").attr("clip-path", `url(#${cid})`)
+        .attr("x1", x(-xm)).attr("y1", y(my + slope * (-xm - mx))).attr("x2", x(xm)).attr("y2", y(my + slope * (xm - mx)));
       const pts = years.map((yr, j) => ({ yr, px: x(xs[j]), py: y(ys[j]), c: color(xs[j]) }));
-      const dots = svg.append("g").selectAll("circle").data(pts).join("circle").attr("class", "wc-dot")
-        .attr("cx", (d) => d.px).attr("cy", (d) => d.py).attr("r", 4).attr("fill", (d) => d.c);
+      const dots = data_g.append("g").selectAll("circle").data(pts).join("circle").attr("class", "wc-dot")
+        .attr("cx", (d) => d.px).attr("cy", (d) => d.py).attr("r", 3.6).attr("fill", (d) => d.c);
       const delaunay = d3.Delaunay.from(pts, (d) => d.px, (d) => d.py);
       const overlay = svg.append("rect").attr("class", "wc-overlay")
         .attr("x", m.l).attr("y", m.t).attr("width", W - m.l - m.r).attr("height", H - m.t - m.b);
       bindHover(overlay, (ev) => {
-        const [px, py] = d3.pointer(ev, svg.node());
-        const p = pts[delaunay.find(px, py)];
-        if (Math.hypot(p.px - px, p.py - py) > 28) setHover(null);
-        else setHover(p.yr, ev);
+        if (!p.classList.contains("is-on")) return;
+        const [px, py] = d3.pointer(ev, svg.node()), q = pts[delaunay.find(px, py)];
+        if (Math.hypot(q.px - px, q.py - py) > 22) setHover(null); else setHover(q.yr, ev);
       }, () => setHover(null));
       return { dots };
     });
     mark();
   }
-  function mark() {
-    charts.forEach(({ dots }) => {
-      dots.classed("is-hover", (d) => d.yr === hover).attr("r", (d) => (d.yr === hover ? 7 : 4));
-      if (hover != null) dots.filter((d) => d.yr === hover).raise();
+
+  function setStep(nn) {
+    n = nn;
+    root.dataset.n = String(n);
+    panels.forEach((p) => p.classList.toggle("is-on", +p.dataset.n <= n));
+    root.querySelectorAll(".wc-chain-arrow").forEach((a) => a.classList.toggle("is-on", +a.dataset.n <= n));
+    root.querySelectorAll(".wc-chain-text [data-n]").forEach((s) => {
+      s.classList.toggle("is-on", +s.dataset.n <= n);
+      s.classList.toggle("is-now", +s.dataset.n === n);
     });
+    root.classList.toggle("is-done", n >= 3);
+    if (hover != null) setHover(null);
   }
-  return { render };
+
+  render();
+  panels.forEach((p) => onResize(p.querySelector(".wc-panel-chart"), render));
+  setStep(1);
+  return { render, setStep };
 }
 
-export async function initWaterCycle({ oceanSky, warmWet, modal, url = "data/water_cycle.json" } = {}) {
+export async function initWaterCycle({ oceanSky, warmWet, url = "data/water_cycle.json" } = {}) {
   let data;
   try {
     data = await d3.json(url);
@@ -949,7 +823,7 @@ export async function initWaterCycle({ oceanSky, warmWet, modal, url = "data/wat
   }
   const tip = makeTip();
   if (oceanSky) initOceanSky(oceanSky, data, tip);
-  if (warmWet) initWarmWet(warmWet, data, tip, modal);
+  if (warmWet) initWarmWet(warmWet, data, tip);
   // A step that became active while the data was loading still updates its visual
   const s = document.querySelector(".sticky-step.is-active");
   s?.dispatchEvent(new CustomEvent("step:enter", { bubbles: true, detail: { id: s.dataset.step, step: s } }));

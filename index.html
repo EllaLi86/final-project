@@ -277,10 +277,12 @@
     <p class="sr-only">Transition: warmer ocean water evaporates and returns as rain.</p>
 
     <section id="warm-wet" class="sticky-section" data-nav="More rain" data-bg="#c9d6df" data-ink="#10222e">
+      <!-- step 1 and its sticky illustration in their own box, so the illustration stops sticking where the chain begins -->
+      <div class="wc-ww-top">
       <div class="sticky-steps">
         <div class="sticky-step" data-step="03-1" data-label="03 — More rain">
           <div class="sticky-text">
-            <p class="wc-label">03 — MORE RAIN</p>
+            <p class="wc-label">MORE RAIN</p>
             <h2>In warm years, high sea surface temperature is linked with higher rates of evaporation and rainfall.</h2>
 
             <p class="wc-text wc-intro">While we can’t predict with certainty how rainfall will increase if our oceans keep warming, we can look at how previous warm years’ (years where the average SST is above the 30-year average) evaporation, water vapor, and precipitation changes as temperatures increase.</p>
@@ -309,35 +311,6 @@
             </div>
           </div>
         </div>
-
-        <div class="sticky-step" data-step="03-2" data-label="03 — The evidence">
-          <div class="sticky-text">
-            <h2>When we look at SST on a year-by-year basis, we see the same trend.</h2>
-            <p class="wc-agree"><span class="wc-agree-n"></span> <span class="wc-agree-line"></span></p>
-            <p class="wc-text">The warmer the ocean ran, the more rain fell.</p>
-            <p class="wc-small wc-longrun">Over the long run, rain has risen more slowly than water vapor, but every warmer-ocean year points the same way.</p>
-            <div class="wc-warm-slider wc-warm-slider-mini">
-              <label class="wc-slider-label" for="wc-warm-input-2">How much warmer is the ocean than usual?</label>
-              <p class="wc-drag-hint" aria-hidden="true"><svg class="wc-drag-icon" viewBox="0 0 24 16" width="22" height="15"><path d="M2 8h20M6 3.5 1.5 8 6 12.5M18 3.5 22.5 8 18 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag the slider to warm the ocean</p>
-              <div class="wc-slider-row">
-                <div class="wc-slider-track">
-                  <input id="wc-warm-input-2" class="wc-warm-input" type="range" min="0" max="0.3" step="0.01" value="0">
-                  <span class="wc-thumb-bubble" aria-hidden="true">0.00 °C</span>
-                  <div class="wc-ticks" aria-hidden="true"><span>Normal year</span><span>Warmest years (+0.3 °C)</span></div>
-                </div>
-                <output class="wc-warm-out" for="wc-warm-input-2">0.00 °C</output>
-              </div>
-            </div>
-            <button type="button" class="wc-btn wc-data-btn" aria-haspopup="dialog">See the data behind this</button>
-            <p class="wc-small wc-source">Climate model data · <a href="#methods">About the data</a></p>
-          </div>
-          <div class="sticky-fig">
-            <div class="wc-scatter-wrap">
-              <div class="wc-fill wc-rain-scatter"></div>
-              <p class="wc-scatter-line">Warmer years are wetter years: the dots climb to the right.</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       <div class="sticky-visual">
@@ -352,29 +325,51 @@
               </div>
             </div>
         </div>
-        <div class="sticky-layer" data-layer="scatter">
-          <div class="wc-scatter-wrap">
-              <div class="wc-fill wc-rain-scatter"></div>
-              <p class="wc-scatter-line">Warmer years are wetter years: the dots climb to the right.</p>
-            </div>
+      </div>
+      </div>
+
+      <!-- 03 steps 2–4: the chain (rising → held → falling), full width; the three empty steps drive it -->
+      <div class="wc-chain" data-n="1">
+        <div class="wc-chain-stage">
+          <h2>When we look at SST on a year-by-year basis, we see the same trend.</h2>
+          <p class="wc-text wc-chain-text" aria-live="polite"><span data-n="1">In years when the ocean ran warmer than usual, more water rose from the ocean…</span> <span data-n="2">…more of it was held in the air…</span> <span data-n="3">…and more of it fell back as rain.</span></p>
+          <div class="wc-chain-row">
+          <figure class="wc-panel" data-n="1" data-k="evspsbl">
+            <figcaption><span class="wc-panel-title"><span class="wc-panel-icon" aria-hidden="true">↑</span> Water rising from the ocean</span><span class="wc-panel-sub">(evaporation)</span></figcaption>
+            <div class="wc-panel-chart"></div>
+            <p class="wc-panel-stat"><b class="wc-panel-link"></b><span class="wc-panel-warm"></span></p>
+          </figure>
+            <span class="wc-chain-arrow" data-n="2" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 12h16M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <figure class="wc-panel" data-n="2" data-k="prw">
+            <figcaption><span class="wc-panel-title"><span class="wc-panel-icon" aria-hidden="true">☁</span> Water held in the air</span><span class="wc-panel-sub">(water vapor)</span></figcaption>
+            <div class="wc-panel-chart"></div>
+            <p class="wc-panel-stat"><b class="wc-panel-link"></b><span class="wc-panel-warm"></span></p>
+          </figure>
+            <span class="wc-chain-arrow" data-n="3" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M3 12h16M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <figure class="wc-panel" data-n="3" data-k="pr">
+            <figcaption><span class="wc-panel-title"><span class="wc-panel-icon" aria-hidden="true">↓</span> Water falling as rain</span><span class="wc-panel-sub">(rain)</span></figcaption>
+            <div class="wc-panel-chart"></div>
+            <p class="wc-panel-stat"><b class="wc-panel-link"></b><span class="wc-panel-warm"></span></p>
+            <p class="wc-panel-agree wc-chain-after"></p>
+          </figure>
+          </div>
+          <div class="wc-chain-axis" aria-hidden="true">
+            <span class="wc-chain-guide">← cooler years · warmer years →</span>
+            <span class="wc-chain-axis-name">Ocean: how much warmer than usual (°C)</span>
+          </div>
+          <div class="wc-chain-after">
+            <p class="wc-chain-close">What rises comes back down: the water rising and the rain falling match almost exactly.</p>
+            <p class="wc-small wc-longrun">Over the long run, rain has risen more slowly than water vapor, but every warmer-ocean year points the same way.</p>
+          </div>
+        </div>
+        <div class="wc-chain-steps">
+          <div class="sticky-step wc-chain-step" data-step="03-2" data-label="03 — Water rising"></div>
+          <div class="sticky-step wc-chain-step" data-step="03-3" data-label="03 — Water held"></div>
+          <div class="sticky-step wc-chain-step" data-step="03-4" data-label="03 — Water falling"></div>
         </div>
       </div>
     </section>
   </div>
-
-  <div class="wc-modal" hidden>
-    <div class="wc-modal-backdrop" data-close></div>
-    <div class="wc-modal-box" role="dialog" aria-modal="true" aria-labelledby="wc-modal-title">
-      <div class="wc-modal-head">
-        <h3 id="wc-modal-title">The data behind this: year by year</h3>
-        <button type="button" class="wc-btn wc-modal-close" data-close>Close <span aria-hidden="true">✕</span></button>
-      </div>
-      <div class="wc-scatters"></div>
-      <p class="wc-small">Each dot is one year. Both axes show the difference from the 30 years around that year. r is the correlation; “% per °C” is the slope of the line.</p>
-      <p class="wc-small">Global averages from one climate model run (MIROC6 historical, r5i1p1f1). Ocean temperature covers up to 63°N. “Warmer than usual” compares each year with the 30 years around it.</p>
-    </div>
-  </div>
-
 
   <section id="warming-precip-map" data-nav="Local rainfall" aria-labelledby="wp-heading" data-bg="#e4ecf1" data-ink="#10222e">
     <h2 id="wp-heading">What happens to heavy rain as temperatures rise?</h2>
@@ -385,6 +380,7 @@
     <div class="beat">
       <h2>Methods</h2>
       <p class="note">Global averages from one climate model run (MIROC6 historical, r5i1p1f1). Ocean temperature covers up to 63°N. “Warmer than usual” compares each year with the 30 years around it.</p>
+      <p class="note">In the “More rain” section’s three charts, each dot is one year. Both axes show the difference from the 30 years around that year.</p>
     </div>
   </section>
 
@@ -398,7 +394,6 @@
   initWaterCycle({
     oceanSky: document.getElementById("ocean-sky"),
     warmWet: document.getElementById("warm-wet"),
-    modal: document.querySelector(".wc-modal"),
   });
   </script>
 <script type="module" src="js/warming-precip.js?v=slider4"></script>
