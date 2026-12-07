@@ -15,10 +15,39 @@
   <link rel="stylesheet" href="css/sandiego.css">
   <link rel="stylesheet" href="css/nino-corr.css">
   <script src="https://d3js.org/d3.v7.min.js"></script>
+  <style>
+    /* Top navigation only */
+    .story-nav{position:sticky;top:0;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:64px;padding:12px var(--page-margin);background:color-mix(in srgb,var(--bg) 88%,white);border-bottom:1px solid var(--line);backdrop-filter:blur(18px);font-family:var(--font-display)}
+    .story-nav a{color:var(--ink);text-decoration:none;white-space:nowrap}
+    .story-nav .story-brand{display:inline-flex;align-items:center;gap:10px;font-size:12px;font-weight:700;letter-spacing:.12em}
+    .story-nav .story-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--cold);border-radius:50%;color:var(--cold);font-size:14px}
+    .story-nav nav{display:flex;align-items:center;gap:clamp(12px,2vw,28px);overflow-x:auto;min-width:0;padding:4px}
+    .story-nav nav a{font-size:13px;color:var(--muted)}
+    .story-nav nav a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+    .story-nav .story-kicker{font-size:10px;letter-spacing:.12em;white-space:nowrap;color:var(--muted)}
+    section[data-nav]{scroll-margin-top:72px}
+    @media(max-width:900px){.story-nav .story-kicker{display:none}}
+    @media(max-width:600px){.story-nav{flex-wrap:wrap;gap:4px;padding:10px 16px}.story-nav nav{width:100%;gap:18px}section[data-nav]{scroll-margin-top:110px}}
+  </style>
 </head>
 <body>
   <div class="topbar" aria-hidden="true"><i id="topbar-fill"></i></div>
   <nav class="rail" aria-label="Sections"><div class="rail-track"><i class="rail-cover" id="rail-cover"></i></div></nav>
+
+  <header class="story-nav">
+    <a class="story-brand" href="#intro"><span class="story-mark" aria-hidden="true">O</span> THE OCEAN EFFECT</a>
+    <nav aria-label="Main navigation">
+      <a href="#dashboard">Explore</a>
+      <a href="#sea">Ocean heat</a>
+      <a href="#compare">Compare</a>
+      <a href="#san-diego">San Diego</a>
+      <a href="#elnino">El Niño</a>
+      <a href="#precip">Rain</a>
+      <a href="#impacts">Impacts</a>
+      <a href="#credits">Credits</a>
+    </nav>
+    <span class="story-kicker">DSC 106 · CLIMATE STORY</span>
+  </header>
 
   <!-- INTRO -->
   <section id="intro" data-nav="Intro" class="hero">
@@ -109,6 +138,7 @@
         </div>
       </div>
 
+      <div class="dash-divider dash-divider-x" tabindex="0" role="separator" aria-label="Resize globe and charts" aria-orientation="vertical" aria-valuemin="30" aria-valuemax="70" aria-valuenow="45" title="Drag to resize; double-click to reset"></div>
       <!-- Right: charts -->
       <div class="dash-right">
         <div class="dash-card">
@@ -118,6 +148,7 @@
           <svg id="dash-a-chart" class="dash-chart" role="img" aria-label="Yearly temperature anomaly for Region A, 1850 to 2014"></svg>
         </div>
 
+        <div class="dash-divider dash-divider-y" tabindex="0" role="separator" aria-label="Resize temperature charts" aria-orientation="horizontal" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50" title="Drag to resize; double-click to reset"></div>
         <div class="dash-card">
           <div class="dash-cmp-head">
             <h3>Comparing <span id="dash-cmp-a"></span> and<span class="sr-only" id="dash-cmp-b-sr"></span></h3>
@@ -285,5 +316,6 @@
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
 <script src="js/ca_precip.js"></script>
+<script src="js/dashboard-resize.js"></script>
 </body>
 </html>

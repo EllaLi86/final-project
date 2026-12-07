@@ -411,3 +411,22 @@
 @media (prefers-reduced-motion: reduce) {
   .dash button { transition: none; }
 }
+
+/* Resizable explorer panels */
+.dash-divider { display:none; }
+@media (min-width: 900px) {
+ .dash { grid-template-columns:minmax(0,var(--dash-split,5fr)) 16px minmax(0,var(--dash-rest,6fr)); gap:0; }
+ .dash-right { gap:0; }
+ .dash-divider { display:flex; align-items:center; justify-content:center; touch-action:none; user-select:none; border-radius:8px; }
+ .dash-divider::after { content:""; background:var(--dash-muted); opacity:.55; border-radius:4px; }
+ .dash-divider:hover::after,.dash-divider:focus-visible::after { opacity:1; }
+ .dash-divider-x { cursor:col-resize; align-self:stretch; }
+ .dash-divider-x::after { width:4px; height:48px; }
+ .dash-divider-y { cursor:row-resize; height:20px; }
+ .dash-divider-y::after { width:48px; height:4px; }
+ #dash-a-chart { height:var(--dash-top-height,250px); }
+ #dash-cmp-chart { height:var(--dash-bottom-height,250px); }
+ .dash-b-form { max-width:100%; min-width:0; }
+ .dash-b-form input[list] { min-width:0; flex:1; }
+ .dash-cards { grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr)); }
+}

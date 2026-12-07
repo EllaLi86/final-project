@@ -617,6 +617,9 @@ function setupGlobe() {
   }).observe(globe.canvas);
 
   new ResizeObserver(() => { resizeGlobe(); renderCharts(); }).observe(globe.canvas.parentElement);
+  new ResizeObserver(() => renderLegend()).observe($("dash-legend"));
+  const chartObserver = new ResizeObserver(() => renderCharts());
+  for (const id of ["dash-a-chart", "dash-cmp-chart"]) chartObserver.observe(document.getElementById(id));
   resizeGlobe();
   requestAnimationFrame(tick);
 }
