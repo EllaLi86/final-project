@@ -121,10 +121,13 @@ section { padding: clamp(3rem, 7vh, 4.5rem) var(--page-margin); }
   .hero h1 { font-size: clamp(44px, min(7vw, 11vh), 112px); }
 }
 
-/* Desktop: the side nav (and its label) sits in the right ~90px, so keep clear of it */
-@media (min-width: 900px) {
-  .hero { --hero-col: min(1200px, 88vw, 100vw - 192px); }
+/* Very short screens (e.g. 650px tall, minus the 76px nav): tighter spacing too */
+@media (max-height: 680px) and (min-width: 601px) {
+  .hero { --hero-pad: 16px; padding-bottom: 72px; }
+  .hero .stripes-box { --bar-h: clamp(80px, 15vh, 120px); }
+  .hero h1 { font-size: clamp(40px, min(6.5vw, 10vh), 96px); }
 }
+
 
 /* "Scroll to explore" cue: bottom of the hero, fades out once scrolling starts */
 .scroll-cue {

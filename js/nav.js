@@ -63,8 +63,14 @@ export function initNav(bar) {
 
   // Called from the page's scroll frame (one rAF per scroll burst, in main.js).
   // The bar's line follows the scroll position directly (no easing).
+  // The observer only fires when a section crosses the middle of the screen, which the
+  // short last section never does, so also re-check when reaching or leaving the bottom.
+  let wasAtBottom = false;
   function setProgress() {
     drawLine();
+    const atBottom = scrollY >= document.documentElement.scrollHeight - innerHeight - 2;
+    if (atBottom !== wasAtBottom && !lockUntilScrollEnds) setActive(currentSection());
+    wasAtBottom = atBottom;
   }
 
   // ---------- active section ----------
