@@ -27,7 +27,7 @@
       <p class="dek">Land and ocean temperatures, El Niño, and precipitation in a climate model, 1850–2014.</p>
       <p class="byline">By Amelia Oo, Bianca Grunbaum, Ella Li, Lydia Chin</p>
     </div>
-    <!-- Stripes as a curtain: the hint sits behind the bar; the button slides the stripes away. -->
+    <!-- Warming stripes: rain falls on them (js/hero-rain.js); the button floods the bar to reveal the hint. -->
     <div class="hero-figure">
       <div class="stripes-box">
         <div class="curtain" id="curtain">
@@ -39,6 +39,10 @@
         <p class="stripes-cap">Each stripe is one year of global temperature, 1850 → 2014.</p>
       </div>
     </div>
+    <a class="scroll-cue" id="scroll-cue" href="#dashboard">
+      <span>Scroll to explore</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </a>
   </section>
 
   <!-- LAND + SEA DASHBOARD (replaces the separate land map and ocean map) -->

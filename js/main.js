@@ -16,6 +16,7 @@
 
 import { initClimatePanels } from "./climate-panels.js";
 import { initDashboard } from "./dashboard.js";
+import { initHeroRain } from "./hero-rain.js";
 import "./impact-chain.js";
 
 
@@ -115,44 +116,33 @@ if (stripes) {
 
 
 // --------------------------------------------------
-// Hero curtain: the button slides the stripes off
-// to reveal the hint behind them
+// Hero: rain over the stripes; the button floods the
+// bar to reveal the hint (js/hero-rain.js)
 // --------------------------------------------------
-
-const HINT = "Hint: it's our oceans";
 
 const curtain = document.querySelector("#curtain");
 const curtainBtn = document.querySelector("#curtain-btn");
 const hint = document.querySelector("#hero-hint");
 let curtainTouched = false;
 
-function setCurtain(open) {
-  // The text goes in when opening, so the aria-live region announces it
-  // and it can't show through while the stripes fade in on load.
-  if (open) {
-    hint.textContent = HINT;
-  }
-
-  curtain.classList.toggle("is-open", open);
-  curtainBtn.setAttribute("aria-expanded", String(open));
-  curtainBtn.textContent = open ? "Put it back" : "What's behind it?";
-}
-
 if (curtain && curtainBtn && hint && stripes) {
-  curtainBtn.addEventListener("click", () => {
-    curtainTouched = true;
-    setCurtain(!curtain.classList.contains("is-open"));
+  const flood = initHeroRain({
+    hero: document.querySelector("#intro"),
+    stripes,
+    byline: document.querySelector("#intro .byline"),
+    button: curtainBtn,
+    hint,
+    curtain,
+    hintText: "Hint: it's our oceans"
   });
 
-  // Once the stripes are back in place, take the hint out of the reading order.
-  stripes.addEventListener("transitionend", e => {
-    if (e.target === stripes && !curtain.classList.contains("is-open")) {
-      hint.textContent = "";
-    }
+  curtainBtn.addEventListener("click", () => {
+    curtainTouched = true;
+    flood.setOpen(!flood.isOpen());
   });
 
   // Auto-reveal: if the reader scrolls down out of the hero without
-  // clicking, open the curtain while the bar is still on screen.
+  // clicking, flood the bar while it is still on screen.
   const heroObserver = new IntersectionObserver(([e]) => {
     if (
       !curtainTouched &&
@@ -160,7 +150,7 @@ if (curtain && curtainBtn && hint && stripes) {
       e.boundingClientRect.top < 0
     ) {
       curtainTouched = true;
-      setCurtain(true);
+      flood.setOpen(true);
       heroObserver.disconnect();
     }
   }, {
@@ -259,6 +249,9 @@ function frame() {
   if (topFill) {
     topFill.style.width = `${p * 100}%`;
   }
+
+  // Fade out the hero's "Scroll to explore" cue once the reader starts scrolling.
+  root.classList.toggle("is-scrolled", scrollY > 40);
 
   scrollies.forEach(el => {
     const r = el.getBoundingClientRect();
