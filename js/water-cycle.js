@@ -263,7 +263,7 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
     const play = animate && !reduceMotion();
     if (animate && !play) drawn = true;
     const narrow = W < 560;
-    const m = { t: 34, r: narrow ? 14 : 124, b: 36, l: 56 };
+    const m = { t: 34, r: narrow ? 14 : 124, b: 52, l: 72 };   // bottom / left leave room for the axis titles
     const x = d3.scaleLinear([1850, 2014], [m.l, W - m.r]);
     // After Reveal: fitted to the data with a little room (about −3% to +8.6%), stretched only to keep a guess in view
     const postDomain = fitDomain(showGuess ? [...vals, guess] : vals, 0.03, false);
@@ -298,6 +298,11 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
       .attr("y1", (play ? yFrom : y)(0)).attr("y2", (play ? yFrom : y)(0));
     svg.append("g").attr("class", "wc-axis").attr("transform", `translate(0,${H - m.b})`)
       .call(d3.axisBottom(x).ticks(narrow ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
+    // Axis titles: x under the years, y turned sideways along the left edge
+    svg.append("text").attr("class", "wc-axis-title").attr("x", m.l + plotW / 2).attr("y", H - 8)
+      .attr("text-anchor", "middle").text("Year");
+    svg.append("text").attr("class", "wc-axis-title").attr("text-anchor", "middle")
+      .attr("transform", `translate(14,${m.t + (H - m.t - m.b) / 2}) rotate(-90)`).text("Change in water vapor (%)");
 
     const g = svg.append("g").attr("clip-path", `url(#${cid})`);
     if (revealed) {
@@ -378,6 +383,9 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
         if (!narrow && Math.abs(y1 - yv) > 70) {
           t.attr("x", xb + 8).attr("y", mid - 3);
           words.forEach((w, i) => t.append("tspan").attr("x", xb + 8).attr("dy", i ? "1.2em" : 0).text(w));
+        } else if (!narrow) {
+          // Close guess: no room by the labels on the right, so the note sits left of the 1985–2014 line, just above both lines
+          t.attr("x", x(1985) - 8).attr("y", Math.min(y1, yv) - 6).attr("text-anchor", "end").text(words.join(" "));
         } else {
           t.attr("x", xb - 8).attr("y", mid + 5).attr("text-anchor", "end").text(words.join(" "));
         }
@@ -755,7 +763,7 @@ function chainPanels(root, data, tip, warmest) {
       const W = el.clientWidth, H = el.clientHeight;
       if (!W || !H) return { dots: d3.select(null) };
       const ys = data[k].detrended, ym = d3.max(ys, Math.abs) * 1.12, slope = S[k].yty_pct_per_C;
-      const m = { t: 22, r: 10, b: 24, l: 40 };
+      const m = { t: 22, r: 10, b: 42, l: 40 };   // bottom leaves room for the x-axis title
       const x = d3.scaleLinear([-xm, xm], [m.l, W - m.r]), y = d3.scaleLinear([-ym, ym], [H - m.b, m.t]);
       const svg = d3.select(el).append("svg").attr("class", "wc-svg").attr("width", W).attr("height", H)
         .attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img")
@@ -766,7 +774,11 @@ function chainPanels(root, data, tip, warmest) {
         .call((g) => g.select(".domain").remove());
       svg.append("g").attr("class", "wc-axis").attr("transform", `translate(0,${H - m.b})`)
         .call(d3.axisBottom(x).ticks(W < 260 ? 3 : 5).tickFormat((d) => (d > 0 ? "+" : d < 0 ? MINUS : "") + Math.abs(d)).tickSizeOuter(0));
-      svg.append("text").attr("class", "wc-axis-title wc-panel-ylabel").attr("x", m.l - 34).attr("y", 11).text("more or less than usual (%)");
+      // Axis titles: y names this panel's variable (top left); x under the ticks, the same on every panel
+      svg.append("text").attr("class", "wc-axis-title wc-panel-ylabel").attr("x", m.l - 34).attr("y", 11)
+        .text(`${BYK[k].name}: more or less than usual (%)`);
+      svg.append("text").attr("class", "wc-axis-title wc-panel-xlabel").attr("x", m.l + (W - m.l - m.r) / 2).attr("y", H - 4)
+        .attr("text-anchor", "middle").text("Ocean: warmer than usual (°C)");
       svg.append("line").attr("class", "wc-zero").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(0)).attr("y2", y(0));
       svg.append("line").attr("class", "wc-zero").attr("x1", x(0)).attr("x2", x(0)).attr("y1", m.t).attr("y2", H - m.b);
       const data_g = svg.append("g").attr("class", "wc-panel-data");
