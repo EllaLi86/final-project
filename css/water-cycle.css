@@ -101,6 +101,7 @@
 .wc-svg .wc-axis line { stroke: color-mix(in srgb, var(--ink) 40%, transparent); }
 .wc-svg .wc-grid line { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
 .wc-svg .wc-axis-title { font: 14px var(--font-display); fill: var(--ink); }
+.wc-svg .wc-panel-axis-title { font-size: 12px; }
 .wc-svg .wc-chart-label { font: 600 15px var(--font-display); fill: var(--ink); }
 .wc-svg .wc-zero { stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
 
@@ -375,20 +376,20 @@
 .wc-panel-sub { font: var(--fs-small)/1.3 var(--font-display); color: var(--muted); }
 .wc-panel-chart { position: relative; min-height: 110px; }
 .wc-panel-chart svg { position: absolute; inset: 0; }
-.wc-svg .wc-panel-ylabel, .wc-svg .wc-panel-xlabel { font-size: 12px; }
-.wc-panel-data, .wc-panel-stat { transition: opacity 0.6s ease; }
-.wc-panel:not(.is-on) .wc-panel-data, .wc-panel:not(.is-on) .wc-panel-stat { opacity: 0; }
-.wc-panel-stat { display: flex; flex-wrap: wrap; gap: 0 0.5rem; margin: 0.2rem 0 0; font: var(--fs-small)/1.35 var(--font-display); }
-.wc-panel-stat b { font-weight: 700; }
-.wc-panel-warm { color: var(--muted); }
+.wc-panel-data { transition: opacity 0.6s ease; }
+.wc-panel:not(.is-on) .wc-panel-data { opacity: 0; }
 .wc-panel-agree { margin: 0.1rem 0 0; font: 600 var(--fs-small)/1.35 var(--font-display); color: #1f7a8c; }
 .wc-chain-arrow { grid-row: 2; align-self: center; color: var(--muted); opacity: 0; transition: opacity 0.6s ease; }
 .wc-chain-arrow svg { display: block; }
 .wc-chain-arrow.is-on { opacity: 1; }
 
 /* One x-axis guide under the whole row */
-.wc-chain-axis { display: flex; flex-direction: column; align-items: center; font: 600 var(--fs-small)/1.3 var(--font-display); }
-.wc-chain-guide { color: var(--muted); }
+.wc-chain-axis { display: flex; flex-direction: column; align-items: center; text-align: center; row-gap: 0.15rem; font: 600 var(--fs-small)/1.3 var(--font-display); }
+.wc-chain-note { font-weight: 400; color: var(--muted); text-align: center; }
+.wc-chain-note { font-size: 0.8125rem; }
+.wc-key-dot { display: inline-block; width: 0.6rem; height: 0.6rem; margin: 0 0.25rem 0 0.1rem; border-radius: 50%; border: 1px solid rgba(16, 34, 46, 0.45); vertical-align: -0.05rem; }
+.wc-key-dot.is-cool { background: #104f78; }   /* the DIV scale's ends (js/water-cycle.js) */
+.wc-key-dot.is-warm { background: #c8321f; }
 
 /* After step 4: the closing line, the long-run note and the source (space kept from the start, so nothing jumps) */
 .wc-chain-after { opacity: 0; visibility: hidden; transition: opacity 0.6s ease, visibility 0s linear 0.6s; }
@@ -448,7 +449,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wc-btn, .wc-panel, .wc-panel-data, .wc-panel-stat, .wc-chain-arrow, .wc-chain-after, .wc-chain-text span, .wc-after-reveal, .wc-answer, .is-revealed .wc-after-reveal, .is-revealed .wc-legend.wc-after-reveal,
+  .wc-btn, .wc-panel, .wc-panel-data, .wc-chain-arrow, .wc-chain-after, .wc-chain-text span, .wc-after-reveal, .wc-answer, .is-revealed .wc-after-reveal, .is-revealed .wc-legend.wc-after-reveal,
   .wc-svg .wc-late-band, .wc-svg .wc-yearly, .wc-svg .wc-smooth, .wc-svg .wc-smooth-late { transition: none; }
   #warm-wet:not(.wc-slider-touched) .wc-warm-input::-webkit-slider-thumb { animation: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(200, 50, 31, 0.25); }
   #warm-wet:not(.wc-slider-touched) .wc-warm-input::-moz-range-thumb { animation: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(200, 50, 31, 0.25); }
