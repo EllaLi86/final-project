@@ -114,7 +114,7 @@ function bindHover(sel, move, leave) {
 }
 
 function tipRow(name, color, value) {
-  return `<span class="wc-tip-row"><i style="background:${color}"></i>${name}<b>${value}</b></span>`;
+  return `<span class="wc-tip-row">${color ? `<i style="background:${color}"></i>` : ""}${name}<b>${value}</b></span>`;   // no color: no swatch
 }
 
 // A simple cloud outline in a ~100 × 62 box, centred near (50, 39)
@@ -731,10 +731,10 @@ function chainPanels(root, data, tip, warmest) {
   function tipHtml(year) {
     const j = year - y0, v = (k) => data[k].detrended[j];
     return `<strong>${year}</strong>` +
-      tipRow("Ocean", BYK.sst.color, `${Math.abs(v("sst")) < 0.005 ? "0.00" : signed(v("sst"), 2)} °C`) +
-      tipRow("Rising", BYK.evspsbl.color, fmtPct(v("evspsbl"))) +
-      tipRow("Held", BYK.prw.color, fmtPct(v("prw"))) +
-      tipRow("Falling", BYK.pr.color, fmtPct(v("pr")));
+      tipRow("Ocean temp", null, `${Math.abs(v("sst")) < 0.005 ? "0.00" : signed(v("sst"), 2)} °C`) +
+      tipRow("Evaporation", null, fmtPct(v("evspsbl"))) +
+      tipRow("Water vapor", null, fmtPct(v("prw"))) +
+      tipRow("Rain", null, fmtPct(v("pr")));
   }
   let charts = [];
   function mark() {
