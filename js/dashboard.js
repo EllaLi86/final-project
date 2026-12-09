@@ -697,20 +697,24 @@ function renderLegend() {
 // --------------------------------------------------
 
 const CM = { top: 22, right: 16, bottom: 22, left: 44 };
+const YEAR_ROOM = 14;   // extra bottom room for the "Year" title (skipped on very short charts)
 const X_TICKS = [1860, 1900, 1940, 1980, 2014];
 
 function chartFrame(svgId, series) {
   const svg = d3.select(svgId);
   svg.selectAll("*").remove();
   const W = svg.node().clientWidth, H = Math.max(svg.node().clientHeight, CM.top + CM.bottom + 20);
-  const iw = W - CM.left - CM.right, ih = H - CM.top - CM.bottom;
+  const showYear = H >= 110, bottom = CM.bottom + (showYear ? YEAR_ROOM : 0);
+  const iw = W - CM.left - CM.right, ih = H - CM.top - bottom;
   const x = d3.scaleLinear([FIRST, LAST], [0, iw]);
   const y = d3.scaleLinear(d3.extent([...series.flat(), 0]), [ih, 0]).nice();
   const g = svg.append("g").attr("transform", `translate(${CM.left},${CM.top})`);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${ih})`)
     .call(d3.axisBottom(x).tickValues(X_TICKS).tickFormat(d3.format("d")).tickSizeOuter(0));
   g.append("g").attr("class", "axis")
-    .call(d3.axisLeft(y).ticks(3).tickFormat(d3.format("+.1~f")).tickSizeOuter(0));
+    .call(d3.axisLeft(y).ticks(3).tickFormat(d => (d === 0 ? "0" : d3.format("+.1~f")(d))).tickSizeOuter(0));
+  if (showYear) g.append("text").attr("class", "dash-ylabel dash-xlabel").attr("x", iw / 2).attr("y", ih + bottom - 4)
+    .attr("text-anchor", "middle").text("Year");
   return { svg, g, x, y, iw, ih };
 }
 
@@ -751,7 +755,7 @@ function renderAChart() {
   endMarker(g, x, ih);
   splitLine(g, x, y, a.anom, COLOR_A, "is-a");
   g.append("text").attr("class", "dash-ylabel").attr("x", -CM.left).attr("y", -CM.top + 4).attr("dy", "0.7em")
-    .text("Anomaly (°C)");
+    .text("Temperature vs 1850–1900 (°C)");
 }
 
 function renderCompare() {
@@ -771,7 +775,7 @@ function renderCompare() {
   endMarker(g, x, ih);
   lines.forEach(([p, col, cls]) => splitLine(g, x, y, p.anom, col, cls));
   g.append("text").attr("class", "dash-ylabel").attr("x", -CM.left).attr("y", -CM.top + 4).attr("dy", "0.7em")
-    .text("Temp (°C vs 1850–1900)");
+    .text("Temperature vs 1850–1900 (°C)");
 
   $("dash-key-a").textContent = a.label;
   $("dash-key-b").textContent = b.label;
