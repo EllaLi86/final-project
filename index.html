@@ -293,17 +293,21 @@
 
             <p class="wc-text wc-intro">While we can’t predict with certainty how rainfall will increase if our oceans keep warming, we can look at how previous warm years’ (years where the average SST is above the 30-year average) evaporation, water vapor, and precipitation changes as temperatures increase.</p>
             <div class="wc-warm-slider">
-              <label class="wc-slider-label" for="wc-warm-input">How much warmer is the ocean than usual?</label>
+              <label class="wc-slider-label" for="wc-warm-input">How much warmer is the ocean than usual*?</label>
               <p class="wc-drag-hint" aria-hidden="true"><svg class="wc-drag-icon" viewBox="0 0 24 16" width="22" height="15"><path d="M2 8h20M6 3.5 1.5 8 6 12.5M18 3.5 22.5 8 18 12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Drag the slider to warm the ocean</p>
               <div class="wc-slider-row">
                 <div class="wc-slider-track">
-                  <input id="wc-warm-input" class="wc-warm-input" type="range" min="0" max="0.3" step="0.01" value="0">
+                  <input id="wc-warm-input" class="wc-warm-input" type="range" min="0" max="0.3" step="0.01" value="0" aria-describedby="wc-fn">
                   <span class="wc-thumb-bubble" aria-hidden="true">0.00 °C</span>
                   <div class="wc-ticks" aria-hidden="true"><span>Normal year</span><span>Warmest years (+0.3 °C)</span></div>
                 </div>
                 <output class="wc-warm-out" for="wc-warm-input">0.00 °C</output>
               </div>
             </div>
+            <p class="wc-footnote" id="wc-fn">
+              * “Usual” is the average ocean temperature of the 30 years around the selected year
+              (the 15 years before, the year itself, and the 14 years after).
+            </p>
           </div>
           <div class="sticky-fig">
             <div class="wc-cycle-wrap">
