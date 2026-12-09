@@ -125,7 +125,7 @@ const cloudAt = (x, y, s) => `translate(${x},${y}) scale(${s}) translate(${-CLOU
 // ---------------------------------------------------------------------------
 // Section 02: three steps beside one sticky chart (narrow screens: each step has its own copy)
 //   02-1 guess (axes + a live "Your guess" line) -> 02-2 the answer (the line draws in)
-//   -> 02-3 the late rise (the "speeds up" marker and the red end of the line are highlighted)
+//   -> 02-3 the late rise (the late-years band and the red end of the line are highlighted)
 // ---------------------------------------------------------------------------
 function initOceanSky(root, data, tip) {
   const actual = +data.summary.prw.long_term_pct.toFixed(1);   // shown as "3.8%"
@@ -238,7 +238,7 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
   const smooth = rolling(vals, 10), sstSmooth = rolling(sstVals, 10);
   const [tLo, tHi] = d3.extent(sstSmooth);
   const tColor = (v) => TEMP_RAMP((v - tLo) / (tHi - tLo));
-  const LATE = 1980;   // "Ocean warming speeds up"
+  const LATE = 1980;   // the late rise, highlighted in step 02-3
   // Before Reveal the axis covers the whole slider range (it gives nothing away);
   // after, it fits the data and the reader's guess so both stay visible.
   const preDomain = [gMin - (gMax - gMin) * 0.1, gMax];
@@ -264,21 +264,43 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
     if (animate && !play) drawn = true;
     const narrow = W < 560;
     const m = { t: 34, r: narrow ? 14 : 124, b: 52, l: 72 };   // bottom / left leave room for the axis titles
+
+    d3.select(el).selectAll("*").remove();
+    const svg = svgSel = d3.select(el).append("svg").attr("class", "wc-svg").attr("width", W).attr("height", H)
+      .attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").classed("is-highlight", highlight)
+      .attr("aria-label", revealed
+        ? `Line chart, 1850 to 2014: the air holds more water as the ocean warms. It shows the % change in water vapor ` +
+          `compared with the 1850s, as a 10-year average. It rises faster after ${LATE}, to ` +
+          `${actual.toFixed(1)}% above the 1850s by 1985–2014.` + (showGuess ? ` Your guess, ${fmtGuess(guess)}, is a dashed line.` : "")
+        : "Empty chart, 1850 to 2014: the air holds more water as the ocean warms. % change in water vapor compared " +
+          "with the 1850s, as a 10-year average. A dashed line shows your guess.");
+
+    // Title and subtitle above the plot. Where they don't fit beside the axis (narrow charts) they start at
+    // the chart's left edge, and the subtitle breaks into two lines at the "·". The plot starts below them.
+    const title = svg.append("text").attr("class", "wc-chart-label").attr("x", m.l).attr("y", 16)
+      .text("The air holds more water as the ocean warms");
+    const sub = svg.append("text").attr("class", "wc-chart-sub").attr("x", m.l).attr("y", 34)
+      .text("% change in water vapor compared with the 1850s · 10-year average");
+    const hx = title.node().getComputedTextLength() > W - m.l - 4 || sub.node().getComputedTextLength() > W - m.l - 4 ? 0 : m.l;
+    title.attr("x", hx);
+    sub.attr("x", hx);
+    let subLast = 34;
+    if (sub.node().getComputedTextLength() > W - hx - 4) {
+      sub.text(null);
+      sub.append("tspan").attr("x", hx).text("% change in water vapor compared with the 1850s");
+      sub.append("tspan").attr("x", hx).attr("dy", 16).text("10-year average");
+      subLast += 16;
+    }
+    m.t = subLast + 18;
+
     const x = d3.scaleLinear([1850, 2014], [m.l, W - m.r]);
     // After Reveal: fitted to the data with a little room (about −3% to +8.6%), stretched only to keep a guess in view
     const postDomain = fitDomain(showGuess ? [...vals, guess] : vals, 0.03, false);
     const y = d3.scaleLinear(revealed ? postDomain : preDomain, [H - m.b, m.t]);
     const yFrom = d3.scaleLinear(preDomain, [H - m.b, m.t]);
     const plotW = W - m.l - m.r;
-    geo = { y };
+    geo = { x, y, m, W, H };
 
-    d3.select(el).selectAll("*").remove();
-    const svg = svgSel = d3.select(el).append("svg").attr("class", "wc-svg").attr("width", W).attr("height", H)
-      .attr("viewBox", `0 0 ${W} ${H}`).attr("role", "img").classed("is-highlight", highlight)
-      .attr("aria-label", revealed
-        ? `Line chart, 1850 to 2014: water in the air rises as the ocean warms, faster after ${LATE}, to ` +
-          `${actual.toFixed(1)}% above the 1850s by 1985–2014.` + (showGuess ? ` Your guess, ${fmtGuess(guess)}, is a dashed line.` : "")
-        : "Empty chart of water in the air, 1850 to 2014. A dashed line shows your guess.");
     const gid = `wc-grad-vapor-${uid}`, cid = `wc-clip-vapor-${uid}`;
     const grad = svg.append("defs").append("linearGradient").attr("id", gid)
       .attr("gradientUnits", "userSpaceOnUse").attr("x1", x(1850)).attr("x2", x(2014)).attr("y1", 0).attr("y2", 0);
@@ -289,8 +311,6 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
     // Step 3: a light band behind the years after the speed-up (only once the answer is out: it hints at the shape)
     if (revealed) svg.append("rect").attr("class", "wc-late-band").attr("x", x(LATE)).attr("width", x(2014) - x(LATE))
       .attr("y", m.t).attr("height", H - m.t - m.b);
-    svg.append("text").attr("class", "wc-chart-label").attr("x", m.l).attr("y", 16)
-      .text(narrow ? "Water in the air vs the 1850s" : "Water in the air: change since the 1850s");
     const yAxis = (s) => d3.axisLeft(s).ticks(H < 300 ? 4 : 5).tickSize(-plotW).tickPadding(8).tickFormat(pctTick);
     const gy = svg.append("g").attr("class", "wc-axis wc-grid").attr("transform", `translate(${m.l},0)`)
       .call(yAxis(play ? yFrom : y)).call((g) => g.select(".domain").remove());
@@ -308,7 +328,6 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
     if (revealed) {
       const line = d3.line().x((_, j) => x(years[j])).y((d) => y(d));
       const lateLine = d3.line().x((_, j) => x(years[j + LATE - y0])).y((d) => y(d));
-      g.append("path").attr("class", "wc-yearly").attr("d", line(vals));
       g.append("path").attr("class", "wc-smooth").attr("stroke", `url(#${gid})`).attr("d", line(smooth));
       g.append("path").attr("class", "wc-smooth-late").attr("stroke", `url(#${gid})`)
         .attr("d", lateLine(smooth.slice(LATE - y0)));
@@ -318,9 +337,8 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
     const gl = svg.append("g").attr("class", "wc-guess-mark").attr("display", showGuess ? null : "none")
       .attr("transform", `translate(0,${(play ? yFrom : y)(guess)})`);
     gl.append("line").attr("x1", m.l).attr("x2", W - m.r);
-    // Wide: label in the right margin at the line's end. Narrow: above the line at the left.
-    const gText = gl.append("text").attr("x", narrow ? m.l + 8 : W - m.r + 8).attr("y", narrow ? -7 : 5)
-      .text(`Your guess: ${fmtGuess(guess)}`);
+    // Its label rides on the line (the group moves, so the label moves with it); placed once the notes are in
+    const gText = gl.append("text").text(`Your guess: ${fmtGuess(guess)}`);
 
     // Before Reveal: a faint hint in the middle of the empty chart (moved off the guess line when they meet)
     if (!revealed) {
@@ -330,21 +348,9 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
       placeHint();
     }
 
-    // Notes, shown once the line is in: warming speeds up around 1980; the 1985–2014 average
+    // Notes, shown once the line is in: the 1985–2014 average
     const ann = svg.append("g").attr("class", "wc-ann").attr("opacity", drawn ? 1 : 0);
     if (revealed) {
-      const xa = x(LATE), ya = y(smooth[LATE - y0]);
-      let ty = narrow ? m.t + 54 : m.t + 20;
-      // keep the label off the guess line when the guess sits near the top
-      if (showGuess && Math.abs(y(guess) - (ty - 6)) < 16) ty = y(guess) + 26;
-      const speed = ann.append("g").attr("class", "wc-ann-speed");
-      speed.append("line").attr("class", "wc-leader").attr("x1", xa).attr("x2", xa).attr("y1", ty - 14).attr("y2", ya - 8);
-      const t1 = speed.append("text").attr("x", xa - 6).attr("y", ty - 2).attr("text-anchor", "end");
-      if (narrow) {
-        t1.append("tspan").text("Ocean warming");
-        t1.append("tspan").attr("x", xa - 6).attr("dy", "1.2em").text("speeds up");
-      } else t1.text("Ocean warming speeds up");
-
       const yv = y(actual);
       ann.append("line").attr("class", "wc-avg").attr("x1", x(1985)).attr("x2", x(2014)).attr("y1", yv).attr("y2", yv);
       const big = `+${actual.toFixed(1)}% today`;
@@ -352,13 +358,6 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
         const t = ann.append("text").attr("x", x(2014) + 8).attr("y", yv + 5);
         t.append("tspan").attr("class", "wc-ann-big").text(big);
         t.append("tspan").attr("x", x(2014) + 8).attr("dy", "1.35em").text("1985–2014 average");
-        // Small clouds: the 1850s sky and a fuller one today (skipped where the guess label sits)
-        const yStart = y(smooth[0]), yEnd = y(smooth[smooth.length - 1]);
-        if (!showGuess || Math.abs(y(guess) - yStart) > 44)
-          ann.append("g").attr("class", "wc-cloud is-then")
-            .attr("transform", cloudAt(x(1850) + 22, Math.max(m.t + 10, yStart - 26), 0.3)).append("path").attr("d", CLOUD);
-        ann.append("g").attr("class", "wc-cloud is-now")
-          .attr("transform", cloudAt(x(2014) - 28, Math.max(m.t + 12, yEnd - 34), 0.42)).append("path").attr("d", CLOUD);
       } else {
         ann.append("line").attr("class", "wc-leader").attr("x1", x(2014) - 2).attr("x2", x(2014) - 2)
           .attr("y1", m.t + 22).attr("y2", yv - 3);
@@ -367,42 +366,19 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
         t.append("tspan").attr("x", x(2014)).attr("dy", "1.2em").text("1985–2014 average");
       }
 
-      // The gap between the guess and the answer: a bracket at the right edge, labelled in points
-      // Wide: the bracket stands just right of the plot (left of the two labels), its label between them in the margin
-      // when there's room (two lines); otherwise, and on narrow charts, the label sits inside the plot, left of the bracket.
+      // The gap between the guess and the answer: a plain bracket at the right edge (wide: just right of the plot)
       if (showGuess) {
-        const diff = +(guess - actual).toFixed(1), y1 = y(guess);
-        const xb = narrow ? x(2014) - 10 : x(2014) + 3, mid = (y1 + yv) / 2;
+        const y1 = y(guess), xb = narrow ? x(2014) - 10 : x(2014) + 3;
         const gap = ann.insert("g", ":first-child").attr("class", "wc-gap");   // under the labels (their halo covers it)
         if (Math.abs(y1 - yv) > 6) {
           const tick = narrow ? 6 : -5;
           gap.append("path").attr("d", `M${xb + tick},${y1} H${xb} V${yv} H${xb + tick}`);
         }
-        const words = diff === 0 ? ["Spot on!"] : [`${Math.abs(diff).toFixed(1)} points`, `too ${diff > 0 ? "high" : "low"}`];
-        const t = gap.append("text");
-        if (!narrow && Math.abs(y1 - yv) > 70) {
-          t.attr("x", xb + 8).attr("y", mid - 3);
-          words.forEach((w, i) => t.append("tspan").attr("x", xb + 8).attr("dy", i ? "1.2em" : 0).text(w));
-        } else if (!narrow) {
-          // Close guess: no room by the labels on the right, so the note sits left of the 1985–2014 line, just above both lines
-          t.attr("x", x(1985) - 8).attr("y", Math.min(y1, yv) - 6).attr("text-anchor", "end").text(words.join(" "));
-        } else {
-          t.attr("x", xb - 8).attr("y", mid + 5).attr("text-anchor", "end").text(words.join(" "));
-        }
-      }
-
-      // Keep the guess label clear of the answer's notes
-      const yg = y(guess);
-      if (!narrow) {
-        if (yg > yv - 32 && yg < yv + 44) gText.attr("y", (yg <= yv ? yv - 30 : yv + 48) - yg);
-      } else if (showGuess) {
-        const hit = (a, b) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-        const b0 = gText.node().getBBox(), box = { ...b0, y: b0.y + yg };
-        if (ann.selectAll("text").nodes().some((t) => hit(box, t.getBBox()))) gText.attr("y", 18);
       }
     }
+    placeGuessLabel(gText);
     // Labels in the right margin never run past the chart's edge (shifted left into the plot if they would)
-    for (const t of [...ann.selectAll("text").nodes(), gText.node()]) {
+    for (const t of ann.selectAll("text").nodes()) {
       const over = t.getBBox().x + t.getBBox().width - (W - 4);
       if (over > 0) d3.select(t).attr("transform", `translate(${-over},0)`);
     }
@@ -445,15 +421,58 @@ function vaporLine(el, data, tip, actual, [gMin, gMax], { highlight: always = fa
     if (revealed || !svgSel || !geo) return;
     const mark = svgSel.select(".wc-guess-mark").attr("display", show ? null : "none")
       .attr("transform", `translate(0,${geo.y(v)})`);
-    mark.select("text").text(`Your guess: ${fmtGuess(v)}`);
+    placeGuessLabel(mark.select("text").text(`Your guess: ${fmtGuess(v)}`));
     placeHint();
   }
-  /** The hint sits mid-chart, nudged above or below the guess line when the two would overlap. */
+  /**
+   * The guess label sits on the orange line at the plot's left end, 6px above it. If it would cover
+   * the 10-year line (or a note, or run off the top or bottom of the plot), it goes 16px below the line
+   * instead; if both are blocked, it slides right along the line until one is clear.
+   * Before Reveal there is no data line, so only the plot edges count.
+   */
+  function placeGuessLabel(t) {
+    if (!geo || t.empty()) return;
+    const { x, y, m, W, H } = geo, yg = y(guess), pad = 5;   // pad: half the line's width plus a little air
+    t.attr("text-anchor", "start").attr("x", m.l + 8).attr("y", -6);
+    const bb = t.node().getBBox();                            // relative to the line (y = 0)
+    const spots = [-6, 16].map((ty) => ({ ty, top: yg + bb.y + ty + 6, bottom: yg + bb.y + bb.height + ty + 6 }));
+    const notes = revealed && svgSel ? svgSel.selectAll(".wc-ann text").nodes().map((n) => n.getBBox()) : [];
+    const avg = revealed && svgSel?.select(".wc-avg").node();
+    const blocked = (x0, { top, bottom }) => {
+      if (top < m.t - 12 || bottom > H - m.b - 2) return true;
+      const x1 = x0 + bb.width;
+      if (revealed) {
+        const from = Math.max(1850, Math.floor(x.invert(x0 - pad))), to = Math.min(2014, Math.ceil(x.invert(x1 + pad)));
+        for (let yr = from; yr <= to; yr++) {
+          const yy = y(smooth[yr - y0]);
+          if (yy > top - pad && yy < bottom + pad) return true;
+        }
+        if (avg) {
+          const ya = +avg.getAttribute("y1");
+          if (x1 > +avg.getAttribute("x1") && x0 < +avg.getAttribute("x2") && ya > top - 3 && ya < bottom + 3) return true;
+        }
+        if (notes.some((b) => x0 < b.x + b.width && b.x < x1 && top < b.y + b.height && b.y < bottom)) return true;
+      }
+      return false;
+    };
+    for (let x0 = m.l + 8; x0 + bb.width <= W - m.r - 4; x0 += 4) {
+      const spot = spots.find((sp) => !blocked(x0, sp));
+      if (spot) { t.attr("x", x0).attr("y", spot.ty); return; }
+    }
+  }
+  /**
+   * The hint sits mid-chart. When it would touch the guess line or its label, it moves to the side
+   * of the line away from the label.
+   */
   function placeHint() {
     if (!svgSel || !geo?.hintY) return;
-    const yg = geo.y(guess), hy = geo.hintY;
-    const yy = !showGuess || Math.abs(yg - hy) > 26 ? hy : yg > hy ? yg - 22 : yg + 30;
-    svgSel.select(".wc-hint").attr("y", yy);
+    const hint = svgSel.select(".wc-hint").attr("y", geo.hintY);
+    if (!showGuess) return;
+    const yg = geo.y(guess), lab = svgSel.select(".wc-guess-mark text"), above = +lab.attr("y") < 0;
+    const h = hint.node().getBBox(), l = lab.node().getBBox();
+    const onLine = h.y < yg + 4 && h.y + h.height > yg - 4;
+    const onLabel = h.x < l.x + l.width && l.x < h.x + h.width && h.y < yg + l.y + l.height && h.y + h.height > yg + l.y;
+    if (onLine || onLabel) hint.attr("y", above ? yg + 30 : yg - 22);
   }
   /** "Try again": back to the empty chart (stops a Reveal that is still playing or waiting). */
   function reset() {

@@ -102,29 +102,17 @@
 .wc-svg .wc-grid line { stroke: color-mix(in srgb, var(--ink) 12%, transparent); }
 .wc-svg .wc-axis-title { font: 14px var(--font-display); fill: var(--ink); }
 .wc-svg .wc-chart-label { font: 600 15px var(--font-display); fill: var(--ink); }
+.wc-svg .wc-chart-sub { font: 400 13px var(--font-display); fill: var(--muted); }
 .wc-svg .wc-zero { stroke: var(--ink); stroke-width: 1; opacity: 0.55; }
 
-.wc-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; color: var(--muted); font-size: var(--fs-small); }
-.wc-key span::before {
-  content: "";
-  display: inline-block;
-  width: 22px;
-  margin-right: 0.45rem;
-  vertical-align: middle;
-  border-top: 1.5px solid var(--ink);
-  opacity: 0.4;
-}
-.wc-key span.thick::before { border-top-width: 3.5px; opacity: 1; }
 
 .wc-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1rem; font-size: var(--fs-small); }
 .wc-legend-title { font-weight: 600; }
 .wc-legend-bar { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--muted); }
 .wc-legend-bar i { display: inline-block; width: 120px; height: 8px; border-radius: 4px; }
 
-/* Clouds (02 line ends, 03 illustration) */
+/* Clouds (03 illustration) */
 .wc-svg .wc-cloud path { stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
-.wc-svg .wc-cloud.is-then path { fill: #ffffff; stroke: color-mix(in srgb, var(--ink) 30%, transparent); }
-.wc-svg .wc-cloud.is-now path { fill: #e4e0f3; stroke: #6a4fb3; }
 
 /* 02: the answer (step 2) fades in on Reveal, or when the reader scrolls on; the legend and key wait for the line */
 .wc-answer { transition: opacity 0.6s ease, transform 0.6s ease; }
@@ -136,21 +124,17 @@
 
 /* 02 step 3: the late rise stands out (classes toggled on the chart's svg) */
 .wc-svg .wc-late-band { fill: var(--ink); opacity: 0; transition: opacity 0.6s ease; }
-.wc-svg .wc-yearly, .wc-svg .wc-smooth { transition: opacity 0.6s ease; }
+.wc-svg .wc-smooth { transition: opacity 0.6s ease; }
 .wc-svg .wc-smooth-late { fill: none; stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; opacity: 0; transition: opacity 0.6s ease; }
 .wc-svg.is-highlight .wc-late-band { opacity: 0.07; }
 .wc-svg.is-highlight .wc-smooth { opacity: 0.35; }
-.wc-svg.is-highlight .wc-yearly { opacity: 0.1; }
 .wc-svg.is-highlight .wc-smooth-late { opacity: 1; }
-.wc-svg.is-highlight .wc-ann-speed text { font-weight: 700; font-size: 16px; }
-.wc-svg.is-highlight .wc-ann-speed .wc-leader { stroke-dasharray: none; stroke-width: 1.5; opacity: 1; }
 
 /* 02: the reader's guess on the chart */
 .wc-svg .wc-guess-mark line { stroke: var(--wc-guess); stroke-width: 2.5; stroke-dasharray: 7 5; }
 .wc-svg .wc-hint { font: 600 15px var(--font-display); fill: var(--muted); opacity: 0.75; pointer-events: none; }
-/* After Reveal: the bracket between the guess line and the 3.8% line, labelled with the gap */
+/* After Reveal: a plain bracket between the guess line and the 3.8% line */
 .wc-svg .wc-gap path { fill: none; stroke: var(--wc-guess-ink); stroke-width: 2; }
-.wc-svg .wc-ann .wc-gap text { font-weight: 700; fill: var(--wc-guess-ink); }
 .wc-svg .wc-guess-mark text {
   font: 700 14px var(--font-display);
   fill: var(--wc-guess-ink);
@@ -161,7 +145,6 @@
 }
 
 /* 02 line */
-.wc-svg .wc-yearly { fill: none; stroke: var(--ink); stroke-width: 1.2; opacity: 0.22; }
 .wc-svg .wc-smooth { fill: none; stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
 .wc-svg .wc-ann .wc-avg { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 5 4; }
 .wc-svg .wc-ann .wc-leader { stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.7; }
@@ -449,7 +432,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .wc-btn, .wc-panel, .wc-panel-data, .wc-panel-stat, .wc-chain-arrow, .wc-chain-after, .wc-chain-text span, .wc-after-reveal, .wc-answer, .is-revealed .wc-after-reveal, .is-revealed .wc-legend.wc-after-reveal,
-  .wc-svg .wc-late-band, .wc-svg .wc-yearly, .wc-svg .wc-smooth, .wc-svg .wc-smooth-late { transition: none; }
+  .wc-svg .wc-late-band, .wc-svg .wc-smooth, .wc-svg .wc-smooth-late { transition: none; }
   #warm-wet:not(.wc-slider-touched) .wc-warm-input::-webkit-slider-thumb { animation: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(200, 50, 31, 0.25); }
   #warm-wet:not(.wc-slider-touched) .wc-warm-input::-moz-range-thumb { animation: none; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35), 0 0 0 6px rgba(200, 50, 31, 0.25); }
   .wc-guess-input.is-untouched::-webkit-slider-thumb { animation: none; }   /* (separate rules: one unknown */
